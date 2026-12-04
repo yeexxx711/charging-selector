@@ -1822,6 +1822,14 @@ const manualQuotes = new Map();
 const yuan = cents => (cents/100).toLocaleString("zh-CN",{minimumFractionDigits:0,maximumFractionDigits:2});
 const normalizedModel = name => name.normalize("NFKC").replace(/\s/g,"").toUpperCase();
 
+// A mixed cabinet uses its standard cabinet price. A terminal-only trial
+// also keeps that price when the last air outlet on the same cabinet changes.
+function keepsHostPrice(p){
+  return !!p.wetTerminal || (p.retainedHostRow!=null && p.retainedHostRow===p.host.row);
+}
+function needsLiquidOutletQuote(p){
+  return !!p.host.liquidVariant && !keepsHostPrice(p);
+}
 function equipmentLines(plan, zone=""){
   const parts=plan.zones||plan.blocks;
   if(parts)return parts.flatMap(z=>equipmentLines(z.plan,z.label));
@@ -1829,11 +1837,13 @@ function equipmentLines(plan, zone=""){
   function add(product,role,qty,guns,unit){
     const wet=plan.wetTerminal||plan.terminal;
     const current=role==="液冷出线配置差价"?wet.amps:role==="整流柜"?plan.rated:product.amps;
-    const key=[product.row,role,guns||0,current||0].join("-")+(role==="液冷出线配置差价"?"-"+wet.row+(plan.wetTerminal?"-mix-"+(plan.layout.dual-plan.wetBays)+"-"+plan.wetBays:""):"");
+    // The terminal rating does not identify a different rectifier. Keep
+    // a manually confirmed cabinet unit price across terminal substitutions.
+    const key=[product.row,role,guns||0,role==="整流柜"?0:current||0].join("-")+(role==="液冷出线配置差价"?"-"+wet.row:"");
     lines.push({product,role,qty,guns,unit,current,key,zone});
   }
   if(plan.terminal)add(plan.host,"整流柜",plan.n,null,plan.host.cabinets>1?"组":"台");
-  if(plan.wetTerminal || plan.host.liquidVariant)add(plan.host,"液冷出线配置差价",plan.n,null,plan.host.cabinets>1?"组":"台");
+  if(needsLiquidOutletQuote(plan))add(plan.host,"液冷出线配置差价",plan.n,null,plan.host.cabinets>1?"组":"台");
   const p=plan.terminal||plan.host,role=plan.terminal?"终端":"充电桩";
   const wetBays=plan.wetTerminal?plan.wetBays:0;
   if(plan.layout.dual>wetBays)add(p,role,plan.layout.dual-wetBays,2,"台");
@@ -2312,6 +2322,7 @@ function coolingTrial(entry,records){
             power:orig.host.kw,ports:per,cap,rated:t.amps,units:orig.host.cabinets+1};
         }
         if(!leaf)continue;
+        leaf.retainedHostRow=orig.host.row;
         leaf.bankLimit=orig.bankLimit??null;
         const wg=powerBanks(leaf,{...q,bays,liquidTarget:airTarget})[0];
         const wetSolo=chargeAt(wg,1,per,sim).total;
@@ -2579,9 +2590,11 @@ function addCoolingOption(entry,state){
   }
   const mode=state.coolingChoice.get(key)?.mode;
   entry.coolingTrial=trial;entry.coolingSource=id;entry.coolingMode=mode;
+  const trialQuote=quoteFor(trial.plan);
+  if(!entry.quote.missing && !trialQuote.missing)entry.coolingDeviceDelta=trialQuote.known-entry.quote.known;
   if(mode==="apply"){
     entry.plan={...trial.plan,label:entry.plan.label+" · 1 个液冷位",architectureNote:trial.plan.architectureNote||entry.plan.architectureNote};
-    entry.q=trial.q;entry.quote=quoteFor(entry.plan);entry.check=designCheck(entry.plan,entry.q,entry.sim);
+    entry.q=trial.q;entry.quote=trialQuote;entry.check=designCheck(entry.plan,entry.q,entry.sim);
     entry.note="将 "+trial.hostModel+" 上的 1 个风冷位改为液冷位，所配主机、车位和枪数保持不变。";
   }
   return entry;
@@ -2600,16 +2613,18 @@ function coolingPanel(entry){
   const where=(t.transformerIndex?"变压器 "+num(t.transformerIndex)+" 下的 ":"")+"一台 "+t.hostModel;
   const canCompare=Number.isFinite(t.airPriority);
   const similar=canCompare && t.wetTarget<=t.airPriority+.01;
+  const delta=entry.coolingDeviceDelta,priceText=delta==null?"设备金额随所选终端单价更新。":delta===0?"本次更换后，设备金额也保持不变。":"与原风冷方案相比，充电设备金额"+(delta>0?"增加 ":"减少 ")+yuan(Math.abs(delta))+" 元。";
   const icon='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2.8c-1.9 3.2-6.6 7.6-6.6 12a6.6 6.6 0 0 0 13.2 0c0-4.4-4.7-8.8-6.6-12Z"/><path d="M8.6 14.7a3.5 3.5 0 0 0 3.5 3.5" stroke-linecap="round"/></svg>';
   const row=(name,sub,old,now)=>'<tr><th scope="row">'+name+'<small>'+sub+'</small></th><td>'+num(old)+' <small>kW</small></td><td>'+num(now)+' <small>kW</small></td></tr>';
   const voltage=t.airVoltage===t.wetVoltage?'按 '+num(t.airVoltage)+' V 测算':'风冷 '+num(t.airVoltage)+' V · 液冷 '+num(t.wetVoltage)+' V';
   return '<section class="coolingoffer coolingdecision'+(adopted?' adopted':'')+'" aria-labelledby="'+id+'"><div class="coolintro"><div class="cooltitle"><span class="dropicon">'+icon+'</span><div><small>方案 '+esc(entry.slot)+' · 终端选配</small><h3 id="'+id+'">'+(adopted?'已采用 1 个液冷车位':'是否将 1 个车位改用液冷终端？')+'</h3></div></div>'+
     '<p>按方案测算，全站比原车位目标多 <strong>'+num(t.siteSpare)+' kW</strong>。'+esc(where)+' 服务 '+num(t.localBays)+' 个车位，柜内余量为 <strong>'+num(t.localSpare)+' kW</strong>。'+(entry.q.usableCap==null?'现场供电容量待核。':'')+'</p>'+
     '<p>替换 1 台'+esc(unit)+'，保留 '+num(entry.q.bays)+' 个车位、'+num(entry.plan.ports)+' 把枪。'+(similar&&t.localBays>1?'满载保目标时两者表现相同，液冷的提升体现在轻载时。':'')+'</p>'+
+    '<p><strong>主机价格不变</strong>，只按更换的终端计差。'+esc(priceText)+'</p>'+
     '<div class="coolingactions">'+(adopted?'<button type="button" class="outline" data-cooling-undo>恢复原风冷方案</button>':'<button type="button" class="action" data-cooling-apply>采用 1 个液冷位</button><button type="button" class="outline" data-cooling-dismiss>保留风冷</button>')+'</div></div>'+
     '<div class="coolreadings"><table aria-label="同一车位更换终端前后功率比较"><thead><tr><th scope="col">该车位可分功率</th><th scope="col">原风冷</th><th scope="col">选配液冷</th></tr></thead><tbody>'+
     (t.localBays>1?row("满载保目标","同柜其余 "+num(t.localBays-1)+" 辆各取 "+num(t.airTarget)+" kW",t.airPriority,t.wetTarget):"")+row("单车独享",voltage,t.airSolo,t.wetSolo)+'</tbody></table>'+
-    '<details class="trialdetail"><summary>分配方式与报价条件</summary><p>'+(t.localBays>1?'同柜车辆都充分取电、按相同优先级分配时，液冷位示例输出约 '+num(t.wetFair)+' kW。':'')+'实际功率取决于车端受电、模块分配和回路持续载流。'+esc(t.terminalModel)+' 每枪额定 '+num(t.terminalAmps)+' A，主机液冷出线版本及差价需确认。</p></details></div></section>';
+    '<details class="trialdetail"><summary>分配方式与选配条件</summary><p>'+(t.localBays>1?'同柜车辆都充分取电、按相同优先级分配时，液冷位示例输出约 '+num(t.wetFair)+' kW。':'')+'实际功率取决于车端受电、模块分配和回路持续载流。'+esc(t.terminalModel)+' 每枪额定 '+num(t.terminalAmps)+' A，主机出线版本及适配条件仍须确认。</p></details></div></section>';
 }
 function renderResults(){
   const state=states[line],raw=readReq();
@@ -2671,8 +2686,11 @@ function manualNote(p,q){
   if(p.architectureNote)notes.push(p.architectureNote);
   if(q.transformer)notes.push("箱变预算按项目比例粗估，实际采购金额需按申请的容量和台数另行询价。");
   if(p.liquidDesign){
-    notes.push("液冷终端按持续额定电流测算。主机采用对应系列的液冷出线选配，须确认具体版本、回路持续载流、认证覆盖和定制差价。");
-    if(components(p).some(s=>s.wetTerminal))notes.push("同一主机配风冷及液冷双枪终端。按共用模块测算，混接出线、持续载流、双枪并充能力及增项价格须技术与商务确认后定案。");
+    const leaves=components(p);
+    notes.push("液冷终端按持续额定电流测算。主机出线版本、回路持续载流及认证覆盖范围仍须确认。");
+    if(leaves.some(keepsHostPrice))notes.push("更换终端的主机价格不变，风冷、液冷终端按各自单价和数量计入设备金额。");
+    if(leaves.some(needsLiquidOutletQuote))notes.push("另配的独立液冷柜组须核实出线配置费用。");
+    if(leaves.some(s=>s.wetTerminal))notes.push("同柜风冷与液冷双枪终端共用模块，混接出线和双枪并充能力须技术确认。");
     else if(p.blocks && q.cooling==="mixed")notes.push("本方案按风冷、液冷分柜供电测算。");
     if(p.expandedLiquid)notes.push("扩容后按 "+num(p.operating)+" kW 测算，现有可用 "+num(q.usableCap)+" kW。");
     if(p.operating<p.power)notes.push("各柜按分配限值运行，整站不超过 "+num(p.operating)+" kW，限功率功能须核实。");
