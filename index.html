@@ -840,6 +840,39 @@ function truckPlans(q,stations,terminals){
   }
   return plans;
 }
+// Evaluate two different truck split hosts on the same feeder. Enumerating
+// actual outlet allocations avoids treating their rectifiers as a shared bus.
+// A verified arrangement can also be repeated when it covers the exact bays.
+function truckSplitCombinations(q,stations,terminals){
+  if(q.scene!=="truck" || q.cooling!=="air" || q.unit || q.perGun || q.bays<2)return [];
+  const found=[],hosts=stations.filter(h=>h.kind==="split");
+  const low=q.low||0,high=q.high??Infinity;
+  for(let i=0;i<hosts.length;i++)for(let j=i+1;j<hosts.length;j++){
+    const a=hosts[i],b=hosts[j],unitPower=a.kw+b.kw;
+    if(a.kw===b.kw || unitPower>high)continue;
+    const minimumA=Math.max(1,Math.ceil(a.minRoutes/2)),minimumB=Math.max(1,Math.ceil(b.minRoutes/2));
+    for(const t of terminals){
+      if(t.cooling!=="air" || !t.listedGuns.includes(2) || ![300,400].includes(t.amps) ||
+          t.amps<(q.current||0) || (q.truckRating && t.amps!==q.truckRating))continue;
+      const limitA=simultaneousRoutes(a,t.amps),limitB=simultaneousRoutes(b,t.amps);
+      const maximumA=Math.floor(limitA/2),maximumB=Math.floor(limitB/2);
+      for(let perPair=minimumA+minimumB;perPair<=Math.min(q.bays,maximumA+maximumB);perPair++){
+        if(q.bays%perPair)continue;
+        const copies=q.bays/perPair,power=copies*unitPower;
+        if(power<low || power>high)continue;
+        const start=Math.max(minimumA,perPair-maximumB),end=Math.min(maximumA,perPair-minimumB);
+        const section=(host,cap,places)=>{
+          const bays=places*copies,ports=bays*2;
+          return {label:"分体主机与风冷双枪终端",bays,plan:{host,terminal:t,n:copies,power:host.kw*copies,
+            cap,rated:t.amps,ports,layout:{single:0,dual:bays,count:bays},units:host.cabinets*copies+bays}};
+        };
+        for(let baysA=start;baysA<=end;baysA++)
+          found.push(assemble([section(a,limitA,baysA),section(b,limitB,perPair-baysA)],"blocks"));
+      }
+    }
+  }
+  return found;
+}
 function sitePlans(q,stations,terminals){
   if(q.scene==="truck")return truckPlans(q,stations,terminals);
   const choices=terminals.filter(t=>t.lines.includes("city"));
@@ -883,6 +916,9 @@ function sitePlans(q,stations,terminals){
   return candidates;
 }
 
+function lowerEstimate(price,reference){
+  return Number.isFinite(price) && Number.isFinite(reference) && price<reference;
+}
 function compareTuple(a,b){
   for(let i=0;i<a.length;i++)if(a[i]!==b[i])return a[i]<b[i]?-1:1;
   return 0;
@@ -931,27 +967,63 @@ function hybridPlans(q,hosts,terminals,fixed){
   return found;
 }
 
-// Also try one supplemental cabinet on an independent feeder. Both banks use the
-// same terminal specification. This covers e.g. 480 + 360 kW for 14 city bays.
+// Combine one cabinet of either rating with one or more of a second model.
+// The only bay assignments enumerated here are those on the single cabinet,
+// whose output count is bounded by its catalogue wiring.
 function cityCombinations(q,hosts,terminals){
-  const found=[];
-  if(q.scene!=="city" || hosts.length<2 || q.unit || q.bays<2)return found;
-  for(const small of hosts){
-    const larger=hosts.filter(h=>h.kw>small.kw);
-    if(!larger.length || small.kw+Math.min(...larger.map(h=>h.kw))>(q.high??Infinity))continue;
-    const maxBays=Math.min(q.bays-1,Math.max(...small.guns));
+  if(q.scene!=="city" || q.unit || q.perGun || q.bays<2)return [];
+  const split=hosts.filter(h=>h.kind==="split"),found=[];
+  const designed=new Map();
+  function designPlaces(host,term){
+    const key=host.row+"/"+term.row;
+    if(!designed.has(key))designed.set(key,designBankCars(host,term.amps,simultaneousRoutes(host,term.amps),q));
+    return designed.get(key);
+  }
+  if(split.length<2)return found;
+  for(const single of split){
+    const high=q.high==null?null:q.high-single.kw;
+    const low=Math.max(0,q.low-single.kw);
+    if(high!=null && high<low)continue;
+    // A pair of single cabinets is visited only once. The reverse ordering is
+    // useful only if there is room for at least two smaller cabinets.
+    const repeated=split.filter(h=>h.kw!==single.kw && (h.kw>single.kw?h.kw:2*h.kw)<=(high??Infinity));
+    if(!repeated.length)continue;
+    const maxPorts=Math.max(...single.guns),maxBays=Math.min(q.bays-1,maxPorts);
     const bestSeen=new Map();
     for(let bays=1;bays<=maxBays;bays++){
-      const maxPorts=q.autoPorts?bays:Math.min(Math.max(...small.guns),q.ports-(q.bays-bays));
-      for(let ports=bays;ports<=maxPorts;ports++){
-        const sq={...q,bays,ports,low:0,high:small.kw,siteTarget:q.targetPerCar*bays};
-        for(const supplement of sitePlans(sq,[small],terminals)){
-          const rem=q.bays-bays,low=Math.max(0,q.low-small.kw),high=q.high==null?null:q.high-small.kw;
-          if(high!=null && high<low)continue;
-          const main={...q,bays:rem,ports:q.autoPorts?rem:q.ports-ports,low,high,siteTarget:Math.max(low,q.siteTarget-small.kw)};
-          for(const bank of sitePlans(main,larger,[supplement.terminal])){
-            const combo=assemble([{label:"主柜组",bays:rem,plan:bank},{label:"补充柜组",bays,plan:supplement}],"blocks");
-            const id=planId(combo),balance=Math.abs(bank.power/rem-supplement.power/bays);
+      const rem=q.bays-bays;
+      const maxLocalPorts=q.autoPorts?bays:Math.min(maxPorts,q.ports-rem);
+      for(let ports=bays;ports<=maxLocalPorts;ports++){
+        const singleReq={...q,bays,ports,low:0,high:single.kw,siteTarget:q.targetPerCar*bays};
+        const localPlans=new Map();
+        for(const local of sitePlans(singleReq,[single],terminals)){
+          // For one cabinet, changing the mix of single/dual terminals with
+          // the same rated current, terminal model and total ports has exactly
+          // the same output. Keep the best actual quote, then the fewer units.
+          const key=local.terminal.row+"/"+local.ports,bill=quoteFor(local);
+          const rank=[bill.missing?1:0,bill.missing?0:bill.known,local.layout.count];
+          const prev=localPlans.get(key);
+          if(!prev || compareTuple(rank,prev.rank)<0)localPlans.set(key,{local,rank});
+        }
+        const othersReq={...q,bays:rem,ports:q.autoPorts?rem:q.ports-ports,low,high,siteTarget:Math.max(low,q.siteTarget-single.kw)};
+        for(const {local} of localPlans.values()){
+          for(const bank of sitePlans(othersReq,repeated,[local.terminal])){
+            if(bank.n===1 && bank.host.kw<single.kw)continue;
+            if(bank.host.kw<single.kw){
+              // Keep the balanced wiring and the full-service boundaries for
+              // the additional orientation, including adjacent whole pairs.
+              const balanced=q.bays*single.kw/(bank.power+single.kw);
+              const dualOnly=!local.terminal.listedGuns.includes(1);
+              const capacity=routes=>dualOnly?2*Math.floor(routes/2):routes;
+              const minPerHost=Math.min(...local.terminal.listedGuns);
+              const least=Math.max(minPerHost,single.minRoutes||1,q.bays-bank.n*capacity(bank.cap));
+              const most=Math.min(capacity(local.cap),q.bays-bank.n*Math.max(minPerHost,bank.host.minRoutes||1));
+              const points=[Math.max(least,Math.min(most,balanced)),designPlaces(single,local.terminal),
+                q.bays-bank.n*designPlaces(bank.host,local.terminal)];
+              if(!points.some(x=>Math.abs(bays-x)<=1))continue;
+            }
+            const combo=assemble([{label:"主柜组",bays:rem,plan:bank},{label:"补充柜组",bays,plan:local}],"blocks");
+            const id=planId(combo),balance=Math.abs(bank.power/rem-local.power/bays);
             if(!bestSeen.has(id)||balance<bestSeen.get(id).balance)bestSeen.set(id,{combo,balance});
           }
         }
@@ -963,7 +1035,7 @@ function cityCombinations(q,hosts,terminals){
 }
 
 function optimize(q,hosts,terminals,hybridHosts){
-  const all=[...sitePlans(q,hosts,terminals),...cityCombinations(q,hosts,terminals)];
+  const all=[...sitePlans(q,hosts,terminals),...cityCombinations(q,hosts,terminals),...truckSplitCombinations(q,hosts,terminals)];
   if(q.allowHybrid){
     for(let units=1;units<=Math.min(5,q.bays-1);units++)all.push(...hybridPlans(q,hybridHosts,terminals,units));
   }
@@ -979,19 +1051,34 @@ function optimize(q,hosts,terminals,hybridHosts){
     Object.assign(p,designCheck(p,q));
     const geo=cityAirGeometry(p,q);if(geo)p.cityTie=cityAirTie(geo,p.price===null?1:0,p.price);
   }
-  const rank=p=>[p.meets?0:1, p.meets?0:-p.floorKw, q.allowIntegrated && q.kind==="dc" && p.terminal?1:0,
-    q.scene==="truck"?-p.rated:0,
-    p.meets?p.power-q.siteTarget:Math.abs(p.delivered-q.siteTarget),...(p.cityTie?[p.power,...p.cityTie]:[p.cabinets,p.price??Infinity]),p.units];
+  const rank=p=>[
+    p.meets?0:1,-p.served,-p.targetDelivered,-p.floorKw,
+    q.allowIntegrated && q.kind==="dc" && p.terminal?1:0,
+    q.scene==="truck"?-p.rated:0,p.power,
+    ...(p.cityTie||[p.cabinets,p.price??Infinity]),p.units
+  ];
   pool.sort((a,b)=>compareTuple(rank(a),rank(b)));
   const first=pool[0],plans=[];
   function take(p,label){
-    if(p && plans.length<3 && !plans.some(x=>x.power===p.power && architecture(x)===architecture(p) && x.price===p.price && x.floorKw===p.floorKw && x.rated===p.rated))plans.push({...p,label:p.meets?label:"备选方案 · 单车功率未全部达标"});
+    if(p && plans.length<3 && !plans.some(x=>x.id===p.id))
+      plans.push({...p,label:p.meets?label:"备选方案 · 单车功率未全部达标"});
   }
   take(first,first.zones?"逐车达标 · 一体式与分体式组合":!first.terminal?"逐车达标 · 一体式充电机":"满载逐车达标");
-  const alternative=pool.filter(p=>p.meets && (architecture(p)!==architecture(first) || p.price<first.price || p.cabinets<first.cabinets));
-  take(alternative[0],"达标备选");
-  const low=pool.filter(p=>!p.meets && (first.price==null || p.price<first.price || !first.meets) && (q.scene!=="truck" || p.rated===first.rated));
-  take(low.find(p=>p.id!==first.id),"");
+  take(pool.find(p=>p.meets && (architecture(p)!==architecture(first) ||
+    lowerEstimate(p.price,first.price) || p.cabinets<first.cabinets)),"达标备选");
+  if(!first.meets){
+    const moreEven=pool.filter(p=>p.floorKw>first.floorKw+1e-7 &&
+      p.served<first.served && (q.scene==="city" || p.rated===first.rated));
+    moreEven.sort((a,b)=>b.floorKw-a.floorKw||compareTuple(rank(a),rank(b)));
+    take(moreEven[0],"");
+  }
+  take(pool.find(p=>!p.meets && p.id!==first.id &&
+    (first.price==null || lowerEstimate(p.price,first.price) || !first.meets) &&
+    (q.scene!=="truck" || p.rated===first.rated)),"");
+  if(first.meets && plans.length<3 && first.power>q.siteTarget){
+    take(pool.find(p=>p.power===q.siteTarget &&
+      (q.scene!=="truck" || p.rated===first.rated)),"按车位目标合计配置");
+  }
   return plans;
 }
 
@@ -1015,11 +1102,11 @@ function limitedOptions(q,stations,terminals){
     const plan={...p,bankLimit:q.usableCap/p.n,label:"保留枪数 · 限功率运行"};
     plan.id="limited/"+planId(plan);plan.cabinets=p.n*p.host.cabinets;
     plan.price=quoteFor(plan).total;
-    plan.delivered=fullLoad(powerBanks(plan,q),gunsPerVehicle(q.scene),settings).total;
+    Object.assign(plan,designCheck(plan,q,settings));
     pool.push(plan);
   }
-  const rank=p=>[q.allowIntegrated && q.kind==="dc" && p.terminal?1:0,q.scene==="truck"?-p.rated:0,
-    -Math.round(p.delivered*100),p.power,p.price??Infinity,p.cabinets];
+  const rank=p=>[p.meets?0:1,-p.served,-p.targetDelivered,-p.floorKw,
+    q.allowIntegrated && q.kind==="dc" && p.terminal?1:0,q.scene==="truck"?-p.rated:0,p.power,p.price??Infinity,p.cabinets];
   pool.sort((a,b)=>compareTuple(rank(a),rank(b)));
   if(!pool.length)return [];
   const lead=pool[0],plans=[lead];
@@ -1027,7 +1114,7 @@ function limitedOptions(q,stations,terminals){
   // same cabinets and preserves full-load output under the same conditions.
   const cheaper=pool.filter(p=>q.scene==="truck" && lead.terminal && lead.rated===400 && p.rated===300 &&
     p.host.row===lead.host.row && p.n===lead.n && p.price!=null && p.price<lead.price &&
-    p.delivered+1e-7>=lead.delivered).sort((a,b)=>a.price-b.price)[0];
+    p.served>=lead.served && p.targetDelivered+1e-7>=lead.targetDelivered && p.floorKw+1e-7>=lead.floorKw).sort((a,b)=>a.price-b.price)[0];
   if(cheaper){lead.label="400 A 风冷终端 · 优先推荐";plans.push({...cheaper,label:"300 A 风冷终端 · 预算备选"});}
   return plans;
 }
@@ -1100,7 +1187,7 @@ function generate(input,records){
   for(const t of terminals){
     for(const host of fitting){
       const per=bayLimit(host,t);if(!per)continue;
-      const extras=q.scene==="city"?[null,...fitting.filter(s=>s.kw<host.kw && bayLimit(s,t)>0)]:[null];
+      const extras=q.scene==="city"?[null,...fitting.filter(s=>s.kw!==host.kw && bayLimit(s,t)>0)]:[null];
       for(const extra of extras){
         const n=Math.floor((q.high-(extra?.kw??0))/host.kw);
         if(n<1 || n*host.kw+(extra?.kw??0)<(input.low??0))continue;
@@ -1182,7 +1269,7 @@ function transformerPlans(q,records){
       for(const w of wet)for(const d of dry)if(w.plan.power+(d?.plan.power||0)<=localMax)all.push(d?assemble([d,w],"blocks"):w.plan);
     }else{
       const {hosts,terminals,stations}=matchingEquipment(sub,records);
-      all.push(...sitePlans(sub,stations,terminals),...cityCombinations(sub,stations,terminals));
+      all.push(...sitePlans(sub,stations,terminals),...cityCombinations(sub,stations,terminals),...truckSplitCombinations(sub,stations,terminals));
       if(sub.allowHybrid)for(let k=1;k<=Math.min(5,bays-1);k++)all.push(...hybridPlans(sub,hosts,terminals,k));
     }
     // A second host at the same power matters only if it changes the best
@@ -1193,7 +1280,7 @@ function transformerPlans(q,records){
       const d=designCheck(p,sub),bill=quoteFor(p),cabinets=components(p).reduce((s,b)=>s+b.n*b.host.cabinets,0);
       const airRating=q.scene==="truck"?Math.min(400,...components(p).filter(b=>b.terminal?.cooling!=="liquid").map(b=>b.rated)):0;
       const geometry=cityAirGeometry(p,sub);
-      const tail=geometry?[...cityAirTie(geometry,bill.missing,bill.known),p.units]:[bill.missing,bill.known,cabinets];
+      const tail=geometry?[...cityAirTie(geometry,bill.missing,bill.known),p.units]:[bill.total??Infinity,cabinets];
       const rank=[-d.served,-d.targetDelivered,-d.floorKw,-airRating,...tail];
       const current=unique.get(p.power);
       if(!current||compareTuple(rank,current.rank)<0)unique.set(p.power,{p,bays,power:p.power,served:d.served,del:d.targetDelivered,min:d.floorKw,
@@ -1216,7 +1303,7 @@ function transformerPlans(q,records){
       suffixMin.unshift(suffixMin[0]+Math.min(...powers));suffixMax.unshift(suffixMax[0]+Math.max(...powers));
     }
     if(suffixMin[0]>max||suffixMax[0]<min)return [];
-    const tail=x=>q.scene==="city" && q.cooling==="air"?cityAirTie(x,x.missing,x.cost):[x.missing,x.cost,x.cabinets];
+    const tail=x=>q.scene==="city" && q.cooling==="air"?cityAirTie(x,x.missing,x.cost):[x.missing?Infinity:x.cost,x.cabinets];
     const pref=x=>[-x.served,-x.del,-x.min,...tail(x)];
     let states=[{power:0,served:0,del:0,min:Infinity,cost:0,missing:0,cabinets:0,loadMoment:0,hostMoment:0}];
     for(let i=0;i<items.length;i++){
@@ -1243,8 +1330,10 @@ function transformerPlans(q,records){
     const selectRank=x=>[x.served===bays?0:1,-x.served,-x.del,-x.min,x.power,...tail(x)];
     states.sort((x,y)=>compareTuple(selectRank(x),selectRank(y)));
     if(!states.length)return [];
-    const best=states[0],budget=states.filter(x=>x.served===bays && x!==best && (x.cost<best.cost||x.cabinets<best.cabinets)).sort((x,y)=>x.missing-y.missing||x.cost-y.cost)[0];
-    const lower=states.find(x=>x!==best && x.served<bays && x.cost<best.cost);
+    const best=states[0],lessCost=x=>!x.missing && !best.missing && lowerEstimate(x.cost,best.cost);
+    const budget=states.filter(x=>x.served===bays && x!==best && (lessCost(x)||x.cabinets<best.cabinets))
+      .sort((a,b)=>(a.missing?Infinity:a.cost)-(b.missing?Infinity:b.cost)||a.cabinets-b.cabinets)[0];
+    const lower=states.find(x=>x!==best && x.served<bays && (lessCost(x) || x.power<best.power));
     const scope={...q,bays,ports:bays*per,liquidPorts:groups.reduce((s,g)=>s+g.liquid*per,0),transformer:{...t,groups},
       siteTarget:groups.reduce((s,g)=>s+g.air*q.targetPerCar+g.liquid*q.liquidTarget,0)};
     return [best,budget,lower].filter(Boolean).map(x=>{
@@ -1319,7 +1408,7 @@ function transformerPlans(q,records){
         const wetRoom=rows.reduce((sum,r)=>sum+r.liquid*(r.power-r.air*q.targetPerCar-r.liquid*q.liquidTarget),0);
         const geo=cityAirGeometry(p,q);
         return [p.meets?0:1,-p.served,-p.targetDelivered,-p.floorKw,p.power,isolated,maxBays,-wetRoom,
-          ...(geo?cityAirTie(geo,p.price===null?1:0,p.knownCost):[p.price??Infinity,p.knownCost,p.cabinets])];
+          ...(geo?cityAirTie(geo,p.price===null?1:0,p.knownCost):[p.price??Infinity,p.cabinets])];
       };
       if(!best||compareTuple(rank(top),rank(best.plans[0]))<0)best=cand;
     }
@@ -1496,15 +1585,18 @@ function liquidPlans(q,records){
   for(const l of liquids)for(const a of airs)consider(a?[a,l]:[l]);
   for(const parts of sharedTruckOptions(q,records))consider(parts);
   const airScore=p=>q.scene==="truck"?-(components(p).find(g=>g.terminal.cooling==="air")?.rated??0):0;
-  const order=p=>[p.meets?0:1,p.expandedLiquid?1:0,p.meets||q.scene!=="city"?0:-p.served,p.meets||q.scene!=="city"?0:-p.targetDelivered,p.meets?0:-p.floorKw,airScore(p),p.meets?p.operating:0,p.knownCost,p.cabinets];
+  const order=p=>[p.expandedLiquid?1:0,p.meets?0:1,-p.served,-p.targetDelivered,-p.floorKw,
+    airScore(p),p.operating,p.price??Infinity,p.cabinets];
   all.sort((a,b)=>compareTuple(order(a),order(b)));
   if(!all.length)return [];
   const first=all[0],out=[first];
   const peer=all.find(p=>p.meets && p.id!==first.id && p.expandedLiquid===first.expandedLiquid &&
-    (p.knownCost<first.knownCost || p.cabinets<first.cabinets || (p.rated>first.rated && p.delivered>first.delivered+1e-7)));
+    (lowerEstimate(p.price,first.price) || p.cabinets<first.cabinets || (p.rated>first.rated && p.delivered>first.delivered+1e-7)));
   if(peer)out.push(peer);
-  const low=all.find(p=>!p.meets && p.id!==first.id && (first.meets || p.knownCost<first.knownCost));
-  if(low)out.push(low);
+  const future=!first.meets && all.find(p=>p.expandedLiquid && p.meets);
+  if(future && !out.some(p=>p.id===future.id))out.push(future);
+  const low=all.find(p=>!p.expandedLiquid && !p.meets && p.id!==first.id && (first.meets || lowerEstimate(p.price,first.price)));
+  if(low && out.length<3)out.push(low);
   return out;
 }
 function liquidSubstitute(entry,index,host){
@@ -1991,6 +2083,18 @@ function saveQuote(entry){
 </script><script>// Explicit truck alternatives. A dual-gun integrated unit serves one truck.
 // A split cabinet group, all of its terminals, and each integrated unit stay
 // on one feeder. We do not use a future supply upgrade to qualify a comparison.
+// Give each feeder whole double-gun chargers. For the current 360/400 kW
+// catalogue, the 40 kW size difference divides the 360 kW base, so balanced
+// occupancy also maximises the feasible number of 400 kW upgrades.
+function integratedFeederBudgets(transformer,bays,lowKw,highKw){
+  const count=transformer.count,base=Math.floor(bays/count),extra=bays%count;
+  return Array.from({length:count},(_,index)=>{
+    const cars=base+(index<extra?1:0),room=transformer.perKw-cars*lowKw;
+    const upgrades=room<0?-1:Math.min(cars,Math.floor(room/(highKw-lowKw)));
+    return {cars,upgrades};
+  });
+}
+
 function truckComparisonPacking(q,parts){
   const n=q.transformer.count,capacity=q.transformer.perKw;
   const items=[];
@@ -2003,6 +2107,31 @@ function truckComparisonPacking(q,parts){
   }
   items.sort((x,y)=>y.p.host.kw-x.p.host.kw||y.bays-x.bays);
   const loads=new Array(n).fill(0),groups=Array.from({length:n},()=>({air:0,liquid:0})),blocks=[];
+  // Loading all larger chargers onto the first feeder can strand a gap
+  // just below the size of one remaining charger. Reserve each bay's lower
+  // rating locally before fitting the larger chargers into each feeder.
+  if(parts.length===2 && parts.every(b=>b.plan.host.kind==="integrated")){
+    const [lo,hi]=[...parts].sort((x,y)=>x.plan.host.kw-y.plan.host.kw);
+    const budgets=integratedFeederBudgets(q.transformer,q.bays,lo.plan.host.kw,hi.plan.host.kw);
+    if(lo.plan.host.kw<hi.plan.host.kw && budgets.every(r=>r.upgrades>=0) &&
+       budgets.reduce((sum,r)=>sum+r.upgrades,0)>=hi.plan.n){
+      let highRemaining=hi.plan.n;
+      for(const [i,r] of budgets.entries()){
+        const high=Math.min(highRemaining,r.upgrades);
+        highRemaining-=high;
+        for(const [part,copies] of [[hi,high],[lo,r.cars-high]]){
+          if(copies===0)continue;
+          const plan={...part.plan,n:copies,ports:copies*2,power:part.plan.host.kw*copies,
+            layout:{count:copies,dual:copies,single:0},units:copies*part.plan.host.cabinets};
+          blocks.push({label:"变压器 "+(i+1)+" · "+part.label,bays:copies,plan,transformerIndex:i+1});
+          groups[i].air+=copies;
+        }
+      }
+      const scope={...q,transformer:{...q.transformer,groups}};
+      const plan=transformerRebuild(scope,blocks);
+      return plan?{scope,plan}:null;
+    }
+  }
   for(const {p,copies,bays,label} of items){
     const kw=p.host.kw,wet=p.wetBays??(p.terminal?.cooling==="liquid"?bays:0);let left=copies;
     for(let i=0;i<n&&left;i++){
@@ -2050,7 +2179,7 @@ function enumerateTruckArchitecture(raw,records,kind){
       const leaf={...p,n:1,power:p.host.kw,ports:2*bays,layout:{count:bays,dual:bays,single:0}};
       const loc={...q,bays,ports:2*bays};
       const d=designCheck(leaf,loc),bill=quoteFor(leaf);
-      unitCache.set(key,{served:d.served,del:d.targetDelivered,min:d.floorKw,cost:bill.known});
+      unitCache.set(key,{served:d.served,del:d.targetDelivered,min:d.floorKw,cost:bill.total??Infinity});
     }
     return unitCache.get(key);
   }
@@ -2105,8 +2234,15 @@ function enumerateTruckArchitecture(raw,records,kind){
     // others a lower-rated one, without splitting a truck's two outlets.
     if(k>1 && Number.isFinite(maxKw))for(let i=0;i<models.length;i++)for(let j=i+1;j<models.length;j++){
       const lo=models[i],hi=models[j],delta=hi.host.kw-lo.host.kw;if(delta<=0)continue;
-      const greater=Math.min(k,Math.floor((maxKw-k*lo.host.kw)/delta));
-      if(greater>0 && greater<k)out.push([section(scale(hi,greater)),section(scale(lo,k-greater))]);
+      const global=Math.min(k,Math.floor((maxKw-k*lo.host.kw)/delta));
+      const counts=new Set([global]);
+      if(kind==="integrated" && q.transformer){
+        const budgets=integratedFeederBudgets(q.transformer,k,lo.host.kw,hi.host.kw);
+        if(budgets.every(r=>r.upgrades>=0))counts.add(Math.min(global,budgets.reduce((s,r)=>s+r.upgrades,0)));
+      }
+      for(const greater of counts){
+        if(greater>0 && greater<k)out.push([section(scale(hi,greater)),section(scale(lo,k-greater))]);
+      }
     }
     return out;
   }
@@ -2157,10 +2293,11 @@ function buildPortfolio(raw,records){
   const isMixed=raw.cooling==="mixed";
   const fullRun=wantsOne?{q:valid.q,plans:[]}:generate({...raw,keepPorts:explicit},records);
   if(fullRun.error)return {q:fullRun.q,error:fullRun.error,slots:[]};
-  const orig=fullRun.q,originalBays=explicit?raw.ports/per:orig.bays,originalPorts=originalBays*per;
+  const orig=fullRun.q,originalBays=explicit?raw.ports/per:valid.q.bays,originalPorts=originalBays*per;
   const originalLiquidPorts=isMixed?raw.liquidPorts:raw.cooling==="liquid"?originalPorts:0;
   const originalMeta={originalBays,originalPorts,originalLiquidPorts};
-  const requestQ={...orig,...originalMeta};
+  const requestQ={...(explicit?orig:valid.q),...originalMeta};
+  if(!explicit)requestQ.capacityBasisBays=originalBays;
   const banked=new Map(),seenQueries=new Set();
   const archOf=p=>{const c=components(p),s=c.some(x=>x.terminal),i=c.some(x=>!x.terminal);return s&&i?"hybrid":i?"integrated":"split";};
   const archName=k=>k==="hybrid"?"一体式与分体式组合":k==="integrated"?"一体式充电机":"分体式充电系统";
@@ -2173,7 +2310,7 @@ function buildPortfolio(raw,records){
     const airAmps=q.scene==="truck"?Math.min(400,...components(p).filter(c=>c.terminal?.cooling!=="liquid").map(c=>c.rated)):0;
     return [low?1:0,isFuture(p)?1:0,d.meets?0:1,-d.served,-d.targetDelivered,-d.floorKw,
       (q.allowIntegrated&&raw.kind!=="split"&&kind==="integrated")?-1:0,-airAmps,
-      p.power,isolated,-wetRoom,...(e.cityTie||[quote.missing,quote.known,p.cabinets??0])];
+      p.power,isolated,-wetRoom,...(e.cityTie||[quote.total??Infinity,p.cabinets??0])];
   }
   function best(entries,rank=score){return entries.reduce((a,x)=>!a||compareTuple(rank(x),rank(a))<0?x:a,null);}
   function add(plan,scope,source){
@@ -2185,6 +2322,10 @@ function buildPortfolio(raw,records){
     const wet=components(plan).reduce((n,c)=>n+(c.wetTerminal?c.wetBays*per:c.terminal?.cooling==="liquid"?c.ports:0),0);
     if(wet!==(isMixed?originalLiquidPorts:raw.cooling==="liquid"?q.bays*per:0))return;
     if(q.transformer && q.bays<originalBays && explicit)q.transformer={...q.transformer,requestedBays:originalBays,requestedLiquidBays:originalLiquidPorts/per};
+    if(!explicit){
+      q.inferred=true;q.capacityBasisBays=originalBays;
+      if(q.transformer)q.transformer={...q.transformer,requestedBays:null,requestedAirBays:null,requestedLiquidBays:null};
+    }
     const kind=archOf(plan);
     if((raw.scene==="city"||raw.kind==="split")&&kind!=="split"||wantsOne&&kind!=="integrated")return;
     if(isFuture(plan)&&strict)return;
@@ -2255,6 +2396,19 @@ function buildPortfolio(raw,records){
       for(const p of sitePlans(orig,stations,terminals))add(p,orig,"comparison");
     }
   }
+  if(!explicit){
+    const probe=n=>{
+      const key="capacity:"+n;
+      if(seenQueries.has(key))return;
+      seenQueries.add(key);
+      const input=contextInput(n);
+      if(!wantsOne)append(generate(input,records),"capacity");
+      appendArchitectures(input);
+    };
+    if(fullRun.q.bays!==originalBays || !atFull().length)probe(originalBays);
+    if(atFull().length<2 && !wantsOne)moreHardware();
+    return capacityOnlyPortfolio({request:requestQ,raw,records,entries:present,probe,score});
+  }
   // Keep the selected base model when it is the right size, then compare
   // actual cost/performance alternatives. Do not fill a slot with a new label.
   if(atFull().length<2)moreHardware();
@@ -2290,11 +2444,11 @@ function buildPortfolio(raw,records){
   }
   if(shouldReduce)tryReduced();
   const all=[...banked.values()],used=new Set();
-  const reducedRank=e=>[e.d.meets?0:1,-e.q.bays,-e.d.served,-e.d.targetDelivered,-e.d.floorKw,e.quote.missing,e.quote.known,e.p.power];
+  const reducedRank=e=>[e.d.meets?0:1,-e.q.bays,-e.d.served,-e.d.targetDelivered,-e.d.floorKw,e.quote.total??Infinity,e.p.power];
   const reduced=()=>best(present().filter(e=>!used.has(e.key)&&e.q.bays<originalBays),reducedRank);
   const candidates=()=>all.filter(e=>!used.has(e.key));
   const future=()=>best(candidates().filter(e=>isFuture(e.p)&&e.q.bays===originalBays&&e.d.meets));
-  const altRank=e=>[e.d.meets?0:1,-e.d.served,-e.d.targetDelivered,-e.d.floorKw,e.quote.missing,e.quote.known,e.p.power];
+  const altRank=e=>[e.d.meets?0:1,-e.d.served,-e.d.targetDelivered,-e.d.floorKw,e.quote.total??Infinity,e.p.power];
   const exactAlt=()=>best(candidates().filter(e=>!isFuture(e.p)&&e.q.bays===originalBays),altRank);
   let cause="当前设备形式、充电接口数量和功率限制下，未匹配到其他设备组合。可核对机型和可用直流功率。";
   if(raw.scene==="city" && raw.cooling!=="air" && raw.liquidRating===800)
@@ -2343,8 +2497,92 @@ function buildPortfolio(raw,records){
   // full-service or future supply option alongside the full-count comparison.
   if(!c && (!primary || !primary.d.meets))c=[reduced(),future()].find(x=>x && x.d.meets && (!b||x.q.bays!==b.q.bays||isFuture(x.p)!==isFuture(b.p)));
   if(!c && !primary && b)c=exactAlt()||reduced()||future();
+  if(!c && explicit && raw.scene==="city" && primary && !primary.d.meets){
+    const fair=candidates().filter(e=>!isFuture(e.p) && e.q.bays===originalBays &&
+      e.d.floorKw>primary.d.floorKw+1e-7 && e.d.served<primary.d.served);
+    const even=best(fair,e=>[-e.d.floorKw,...altRank(e)]);
+    if(even){
+      const alternative=slot("C",even,undefined,primary);
+      alternative.label=alternative.plan.label="保留全部车位 · 提高最低单车功率";
+      alternative.reason+=" 满载时最低单车功率由方案 A 的 "+num(primary.d.floorKw)+" kW 提至 "+num(even.d.floorKw)+
+        " kW，达到单车目标的车辆由 "+num(primary.d.served)+" 辆变为 "+num(even.d.served)+" 辆。";
+      slots.push(alternative);
+    }
+  }
   if(c)slots.push(slot("C",c,undefined,primary||b));
   return {q:requestQ,error:"",slots};
+}
+
+
+// With supply only, the capacity-derived count is a search bound. Any smaller
+// feasible service level is a design choice, not a shortfall in requested bays.
+function capacityOnlyPortfolio({request,raw,records,entries,probe,score}){
+  const total=request.originalBays,per=gunsPerVehicle(raw.scene);
+  const minimum=Math.max(1,raw.cooling==="mixed"?raw.liquidPorts/per:1);
+  const qualified=()=>entries().filter(e=>e.d.meets);
+  const bestCount=()=>qualified().reduce((highest,e)=>Math.max(highest,e.q.bays),0);
+  let upper=total;
+  if(raw.scene==="city" && request.cooling==="air" && request.transformer){
+    // A 40 kW module can throttle, but is assigned to only one outlet at an
+    // instant. Use this bound only when every eligible split host has that step.
+    const hosts=matchingEquipment(request,records).stations;
+    const sizes=new Set(hosts.map(h=>h.moduleKw));
+    if(sizes.size===1){
+      const step=[...sizes][0],need=Math.ceil(request.targetPerCar/step)*step;
+      if(Number.isFinite(need) && need>0)upper=Math.min(upper,Math.floor(request.high/need),
+        request.transformer.count*Math.floor(request.transformer.perKw/need));
+    }
+  }
+  // Search descending so a verified low-count solution never terminates a
+  // search for better service prematurely. Large sites use bounded sampling
+  // plus local refinement; every displayed result is checked on real hardware.
+  const lo=Math.max(minimum,bestCount()+1);
+  if(lo<=upper){
+    const start=Math.max(lo,upper-31);
+    for(let n=upper;n>=start && n>bestCount();n--)probe(n);
+    if(start>lo && bestCount()<start){
+      for(let i=1;i<=12;i++){
+        const n=Math.max(lo,Math.floor(start-(start-lo)*i/12));
+        if(n<=bestCount())break;
+        probe(n);
+      }
+      const verified=bestCount();
+      if(verified>0){
+        let a=verified+1,b=start-1;
+        while(a<=b){
+          const n=Math.floor((a+b)/2);probe(n);
+          if(bestCount()>=n)a=n+1;else b=n-1;
+        }
+      }
+    }
+  }
+  const plans=entries();
+  const rank=e=>{
+    const architecture=e.kind==="split" || (e.kind==="integrated" && e.q.bays<=5 && raw.fleet==="known")?0:e.kind==="hybrid"?1:2;
+    return [e.d.meets?0:1,-e.d.served,-e.q.bays,architecture,...score(e)];
+  };
+  plans.sort((a,b)=>compareTuple(rank(a),rank(b)));
+  const slots=[];
+  function take(e,purpose){
+    if(!e || slots.some(s=>s.key===e.key))return;
+    const id="ABC"[slots.length],title=purpose+" · "+(e.kind==="split"?"分体式充电系统":e.kind==="hybrid"?"一体式与分体式组合":"一体式充电机");
+    const reason="按可用直流功率及单车目标初算 "+num(total)+" 个车位。本配置接入 "+num(e.q.bays)+" 个车位、"+num(e.p.ports)+" 把枪，满载时预计 "+num(e.d.served)+" 辆达到单车目标功率。";
+    slots.push({id,key:e.key,label:title,q:e.q,plan:{...e.p,label:title},reason});
+  }
+  const primary=plans[0];
+  if(primary){
+    take(primary,primary.d.meets?"按容量反算 · 满载逐车达标":"按容量反算 · 单车功率受限");
+    const more=plans.filter(e=>e.q.bays>primary.q.bays).sort((a,b)=>b.q.bays-a.q.bays||compareTuple(rank(a),rank(b)))[0];
+    take(more,"增加车位 · 部分车辆功率受限");
+    const sameService=plans.find(e=>e.key!==primary.key && e.d.meets && e.q.bays===primary.q.bays);
+    if(sameService)take(sameService,"同车位数达标备选");
+    if(slots.length<2)take(plans.find(e=>e.key!==primary.key),"设备配置备选");
+  }else{
+    slots.push({id:"A",label:"当前供电条件下暂无可用配置",reason:"请核对单台主机功率、出线规格、终端要求与可用直流功率。",q:request,plan:null});
+  }
+  if(slots.length<2)slots.push({id:"B",label:"暂无其他可用配置",reason:"当前已核实的设备与供电条件下，未匹配到另一套不同配置。",q:request,plan:null});
+  for(const s of slots)delete s.key;
+  return {q:request,error:"",slots};
 }
 </script><script>// An opt-in change to one existing air terminal. No power, ports or modules
 // travel between cabinets. Keep the original equipment, wiring and limits.
@@ -3156,13 +3394,13 @@ function coolingPanel(entry){
     (t.localBays>1?row("同柜全部车位同时充电","其余 "+num(t.localBays-1)+" 辆各按 "+num(t.airTarget)+" kW 充电",t.airPriority,t.wetTarget):"")+row("同柜仅一辆车充电",voltage,t.airSolo,t.wetSolo)+'</tbody></table>'+
     '<details class="trialdetail"><summary>分配方式与选配条件</summary><p>'+(t.localBays>1?'同柜车辆均有充电需求且分配优先级相同时，液冷车位的测算输出约为 '+num(t.wetFair)+' kW。':'')+'实际功率受车辆受电能力、模块分配策略及回路持续载流能力限制。'+esc(t.terminalModel)+' 每枪额定电流 '+num(t.terminalAmps)+' A，主机出线版本及适配条件仍须确认。</p></details></div></section>';
 }
-function renderResults(){
+function renderResults(previousPortfolio=null){
   const state=states[line],raw=readReq();
   if($("brief").value.trim()!==state.applied){empty("项目描述已修改","点击「生成方案」即可按新描述重新选配。");state.calculated=false;return;}
   const invalid=bayInputError(raw);if(invalid){empty("请核对需求",invalid);state.calculated=false;return;}
-  const portfolio=buildPortfolio(raw,db.records);
+  const portfolio=previousPortfolio||buildPortfolio(raw,db.records);
   if(portfolio.error){empty("请核对需求",portfolio.error);state.calculated=false;return;}
-  state.calculated=true;
+  state.calculated=true;state.generatedPortfolio=portfolio;
   const slots=portfolio.slots.slice(),real=[];
   for(const [id,edit] of state.custom){
     if(edit.manual && !slots.some(slot=>slot.id===id))slots.push({id});
@@ -3190,7 +3428,8 @@ function renderResults(){
   const reset=[...manualQuotes.keys()].some(k=>db.records.find(r=>r.row===Number(k.split("-")[0]))?.lines.includes(line))?'<div class="manualnote">当前产品线已采用手动录入的单价 <button type="button" class="outline" data-clearprices>清除手动单价</button></div>':"";
   const fallback=real.length<2&&!missing.length?'<p class="notice">按当前车型、终端和供电条件，可提供 '+real.length+' 套不同配置。调整设备筛选后可重新比较。</p>':"";
   const liquidNote=real.length && raw.scene==="truck" && raw.cooling!=="air" && raw.kind!=="split" && !real.some(e=>equipmentForm(e.plan)==="一体式充电机")?'<p class="notice">所选液冷双枪终端需要接入分体主机，因此未列纯一体机备选。</p>':"";
-  $("result").innerHTML=coolingBack(state)+reset+(wanted?'<p class="comparegoal">本期需求 <b>'+num(wanted)+' 个车位 · '+num(raw.ports)+' 把枪</b></p>':'')+
+  $("result").innerHTML=coolingBack(state)+reset+(wanted?'<p class="comparegoal">本期需求 <b>'+num(wanted)+' 个车位 · '+num(raw.ports)+' 把枪</b></p>':
+      portfolio.q.capacityBasisBays?'<p class="comparegoal">按供电容量及单车目标初算 <b>'+num(portfolio.q.capacityBasisBays)+' 个车位</b>，各方案列出接入数和满载达标数。</p>':'')+
     (missing.some(s=>s.id==="A")?notice:'')+fallback+
     '<div class="choices" role="group" aria-label="选择方案"></div>'+(!missing.some(s=>s.id==="A")?notice:'')+liquidNote+
     (raw.pending?'<p class="notice">'+esc(raw.pending)+'</p>':'')+'<div id="detail"></div>';
@@ -3264,11 +3503,12 @@ function selectPlan(i){
       ?'<span>满载分配（测算） '+esc(rateText(r.full))+'</span>':"";
     const liquid=(e.coolingTrial||e.cityCooling)&&e.coolingMode!=="dismiss"?(e.coolingMode==="apply"?"已配置 1 个液冷车位":e.cityCooling?"可测算液冷备选方案":"可选液冷终端"):"";
     const known=e.quote.missing&&e.quote.known>0?"已计价设备小计 "+num(e.quote.known/1e6)+" 万元":"";
+    const purpose=e.plan.label==="保留全部车位 · 提高最低单车功率"?"最低单车功率 "+num(check.floorKw)+" kW":"";
     const warnings=[short?"比需求少 "+num(e.requestedBays-kept)+" 个车位、"+num((e.requestedBays-kept)*gunsPerVehicle(e.q.scene))+" 把枪":"",expanding?"需扩容后实施":""].filter(Boolean);
     const arch=equipmentForm(e.plan),eq=equipmentSummary(e.plan),active=j===i;
     return '<button type="button" class="choice comparecard" data-choice="'+j+'" data-slot="'+esc(e.slot)+'" aria-pressed="'+active+'" title="'+esc(e.plan.label)+'">'+
       '<span class="choicehead"><b>方案 '+esc(e.slot)+'</b><span class="cc-selection" aria-hidden="true"><i></i>'+ (active?'已选':'选择')+'</span></span>'+
-      '<span class="cc-arch">'+esc(arch)+(e.manual?' · 手动配置':'')+'</span>'+
+      '<span class="cc-arch">'+esc(arch)+(e.manual?' · 手动配置':purpose?' · '+esc(purpose):'')+'</span>'+
       '<span class="cc-metrics"><span class="cc-metric"><span class="cc-key">配置规模</span><span class="cc-count"><strong>'+num(kept)+'</strong> 个车位 <span class="choiceguns">/ '+num(e.plan.ports)+' 枪</span></span></span>'+
       '<span class="cc-metric choicefoot"><span class="cc-key">项目投资估算</span><b class="cc-price'+(e.quote.missing?' pending':'')+'">'+(e.quote.total==null?'待询价':num(e.quote.total/1e6)+' <small>万元</small>')+'</b>'+(known?'<small class="cc-known">'+esc(known)+'</small>':'')+'</span></span>'+
       (warnings.length?'<span class="cc-alert lowflag">'+warnings.map(esc).join(' · ')+'</span>':'')+
@@ -3288,14 +3528,14 @@ function commitManualEdit(entry,result){
   state.custom.set(entry.key,{base:entry.base,plan:result.plan,q:result.q,label:"手动配置",manual:true});
   state.coolingChoice.delete(entry.key);
   state.active=entry.slot;
-  renderResults();
+  renderResults(state.generatedPortfolio);
 }
 function restoreManualEdit(entry){
   const state=states[line];
   state.custom.delete(entry.key);
   state.coolingChoice.delete(entry.key);
   state.active=entry.slot;
-  renderResults();
+  renderResults(state.generatedPortfolio);
 }
 function activeEntry(){return exportEntries.find(e=>e.slot===states[line].active);}
 $("result").addEventListener("change",ev=>{
