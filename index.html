@@ -270,6 +270,39 @@
 .siteaccess{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;background:#fff;border:1px solid #dce3e8;border-radius:8px;padding:9px 13px;margin:-2px 0 14px}.siteaccess b{font-size:13px;color:#31495a}.siteaccess span,.offlineget{font-size:12px;color:#4a5f6a}.accessbuttons{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.siteaccess button{font-size:12px;min-height:30px;padding:4px 10px}.offlineget{text-decoration:underline;text-underline-offset:3px}.accessstatus:empty{display:none}.accessstatus{flex:0 0 100%}.siteaccess input.sr{width:1px}
 @media(max-width:600px){.siteaccess{padding:8px 11px}.siteaccess>div:first-child{font-size:12px}.accessbuttons{gap:8px}}
 @media print{.siteaccess{display:none!important}}
+
+.manual-editor{margin:16px 0;border:1px solid #cbd5da;border-radius:9px;background:#fff;color:#20323d}
+.manual-editor>summary{display:list-item;padding:12px 16px;cursor:pointer;font-size:15px;font-weight:650;color:#92233c;line-height:1.5;text-align:left}
+.manual-editor[open]>summary{border-bottom:1px solid #e2e7ea}
+.manual-editor .me-body{padding:14px clamp(10px,2vw,20px) 16px}
+.manual-editor .me-help{font-size:13px;line-height:1.55;margin:0 0 12px;color:#536470}
+.manual-editor>p.me-help{padding:12px 16px;margin:0}
+.manual-editor .me-group{margin:0 0 12px;min-inline-size:0;border:1px solid #d9e1e5;background:#f8fafb;border-radius:7px;padding:4px 12px 14px}
+.manual-editor .me-group legend{padding:0 4px;color:#273a47;font-size:14px;font-weight:650}
+.manual-editor .me-groupbar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:26px;padding-bottom:6px}
+.manual-editor .me-groupbar strong{font-size:12px;font-weight:500;color:#5a6b78}
+.manual-editor .me-groupbar button{border:0;background:transparent;font:inherit;font-size:12px;color:#94213d;cursor:pointer;padding:5px 3px}
+.manual-editor .me-groupbar button:disabled{visibility:hidden}
+.manual-editor .me-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:10px 14px;align-items:end}
+.manual-editor .me-field{display:flex;flex-direction:column;gap:4px;min-width:0;color:#324453;font-size:13px;font-weight:600}
+.manual-editor .me-field:has([data-me-field="hostRow"]){grid-column:span 2}
+.manual-editor .me-field :is(select,input){width:100%;min-width:0;min-height:39px;background:#fff;border:1px solid #aebcc5;color:#20323d;border-radius:5px;padding:6px 8px;font:inherit;font-weight:500}
+.manual-editor :is(select,input,button,summary):focus-visible{outline:2px solid #a71d3e;outline-offset:2px}
+.manual-editor .me-add{margin:0 0 12px}
+.manual-editor .me-foot{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;border-top:1px solid #dee5e8;padding-top:12px}
+.manual-editor .me-foot>div:first-child{display:grid;gap:3px}
+.manual-editor .me-foot span{font-size:12px;color:#596b79}
+.manual-editor .me-foot strong{font-size:14px;color:#1e3443}
+.manual-editor .me-actions{display:flex;flex-wrap:wrap;gap:8px}
+.manual-editor .me-error{margin:12px 0 0;padding:9px 11px;border-radius:5px;color:#8c3c14;font-size:14px;line-height:1.5;background:#fcf0e6}
+.manual-editor [hidden]{display:none!important}
+@media(max-width:700px){
+ .manual-editor .me-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .manual-editor .me-field:has(select){grid-column:1/-1}
+ .manual-editor .me-field :is(select,input){font-size:16px}
+ .manual-editor .me-actions button{min-height:40px}
+}
+@media print{.manual-editor{display:none!important}}
 </style><style id="customerStyle">.capability{color:#203447;margin:16px 0 20px;padding:16px 18px;background:#f6f8fb;border:1px solid #d8e0e8;border-radius:6px}.caphead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}.caphead h4{font-size:19px;margin:0}.condition,.modelpicker p,.changeinfo{color:#526372;font-size:12px;line-height:1.65;margin:6px 0}.powerstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid #d5dee6;padding:12px 0;margin:10px 0 12px}.powerstat{padding:0 14px;border-left:1px solid #d5dee6}.powerstat:first-child{padding-left:0;border:0}.powerstat>span{display:block;font-size:13px;color:#526372}.powerstat strong{display:block;font:650 26px/1.4 system-ui,sans-serif;color:#a9163a;letter-spacing:-.04em}.powerstat strong small{font-size:13px;letter-spacing:0}.powerstat p,.loadrow small{font-size:12px;color:#536675;line-height:1.5;margin:0}.loadchart{margin:10px 0;display:grid;gap:8px}.loadrow{display:grid;align-items:center;gap:12px;grid-template-columns:minmax(175px,1.15fr) minmax(85px,1fr) 90px}.loadrow b,.loadrow strong{font-size:13px}.loadrow small{display:block}.loadrow strong{text-align:right;font-variant-numeric:tabular-nums}.powertrack{height:8px;border-radius:3px;background:#dce3ea;overflow:hidden}.powertrack i{height:100%;background:#b61d42;display:block}.loadrow:last-child .powertrack i{background:#647c92}.simcontrols summary,.modelpicker summary{font-size:13px;color:#96304a;cursor:pointer;font-weight:620}.simcontrols[open]{width:100%}.simcontrols>div,.modelrows{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:8px 0}.simcontrols input,.modelrows select{display:block;margin-top:4px}.simcontrols label{max-width:190px}.simcontrols small{color:#9b2343}.modelpicker{margin:8px 0}.modelpicker label{flex:1 1 210px;max-width:480px}.modelpicker .outline{margin-top:6px}.changeinfo{color:#782540}.librow>span{font-size:13px;color:#536675}
 .proposal{box-sizing:border-box;max-width:940px;margin:18px auto;padding:0 20px;color:#203447;font:15px/1.6 system-ui,sans-serif}.proposal h1{font-size:clamp(22px,4vw,34px);margin:0 0 5px}.proposal header{padding:12px 0;border-bottom:3px solid #b3163b}.proposal main>p{color:#506171}.proposal .quotehead,.proposal .priceparts{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.proposal .quotehead{padding:10px 0;border-block:1px solid #cdd6df}.proposal .quotehead strong{color:#a9163a;font-size:21px}.proposal dd{margin:0;font-weight:650}.proposal table{width:100%;border-collapse:collapse}.proposal th,.proposal td{text-align:left;padding:8px;border-bottom:1px solid #d6dfe7;overflow-wrap:anywhere}.proposal .pricelines small{display:block}.proposal .pricehint{font-size:13px}.proposal summary{font-weight:600}
 @media(max-width:600px){.capability{padding:12px;margin-block:12px}.powerstats{gap:6px}.powerstat{padding:0 4px}.powerstat strong{font-size:21px}.powerstat p,.condition,.loadrow small{font-size:11px}.powerstat>span{font-size:11px}.loadrow{grid-template-columns:minmax(94px,1.5fr) minmax(35px,1fr) 66px;gap:5px}.loadrow b,.loadrow strong{font-size:11px}.proposal{padding:0 10px}.proposal table{font-size:12px}}
@@ -448,6 +481,9 @@
   :is(.selected,.proposal) .pricehint{font-size:9pt}
   :is(.selected,.proposal) thead{display:table-header-group}
 }
+
+.selected .manual-fit,.proposal .manual-fit{border:1px solid #c9ded2;border-radius:8px;background:#f1f8f4;padding:13px 16px;margin:14px 0;color:#245c49}
+.selected .manual-fit.fewer,.proposal .manual-fit.fewer{background:#fcf5eb;border-color:#e6d2b3;color:#89471b}
 </style></head>
 <body><header class="mast"><div class="wrap mastin"><div class="identity"><img class="logo" src="data:image/png;base64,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" alt="KELONG 科华技术"><span>充电设备售前选配台</span></div><nav aria-label="工作区"><button id="tabPlan" type="button" aria-pressed="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18m-12 0v10"/></svg><span>方案选配</span></button><button id="tabLibrary" type="button" aria-pressed="false"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 9-3 9 3-9 3-9-3Zm0 5 9 3 9-3M3 16l9 3 9-3"/></svg><span>产品库</span></button></nav></div></header>
 <main class="wrap"><div class="pageheading"><h1 id="pageTitle">充电场站方案选配</h1><span class="edition"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="2"/><path d="M7.5 3.5v4m9-4v4m-13 3h17"/></svg><span>价格基准</span><b>2026.12.03</b></span></div>
@@ -458,7 +494,7 @@
 <div class="sectionhead formhead"><div class="uititle"><span class="titleicon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 12h8m-8 4h6"/></svg></span><h2 id="formTitle">城市快充需求</h2></div><label class="examples">需求示例 <select id="preset" aria-label="载入本产品线示例"></select></label></div>
 <div class="intake"><div class="intakebody">
 <section class="ask bayask"><h3><span class="stepindex" aria-hidden="true">01</span>车位与设计功率</h3>
-<div class="fields"><label for="ports">充电车位数<div class="unit"><input id="ports" type="number" min="1" max="10000" step="1" placeholder="本期规划车位数"><span>个</span></div></label>
+<div class="fields"><label for="ports">充电车位数<div class="unit"><input id="ports" type="number" min="1" max="10000" step="1" placeholder="按供电容量估算时可留空"><span>个</span></div></label>
 <label for="targetPerCar"><span id="targetCaption">满载时单车目标功率</span><div class="unit"><input id="targetPerCar" type="number" min="0.01" step="any"><span>kW</span></div></label></div><p class="fieldhint" id="bayHint"></p></section>
 <section class="ask coolask"><h3><span class="stepindex" aria-hidden="true">02</span>终端与冷却方式</h3><div class="fields">
 <label for="cooling">终端配置<select id="cooling"><option value="air">全部采用风冷终端</option><option value="mixed">风冷与液冷终端混配</option><option value="liquid">全部采用液冷终端</option></select></label>
@@ -466,9 +502,9 @@
 <label id="liquidTargetBox" for="liquidTarget" hidden>液冷车位单车目标功率<div class="unit"><input type="number" id="liquidTarget" min="0.01" step="any" placeholder="填写单车目标功率"><span>kW</span></div></label>
 <label for="liquidRating" id="liquidRatingBox" hidden>液冷终端单枪额定电流<select id="liquidRating"></select></label></div><p class="fieldhint" id="coolHint"></p></section>
 <details id="supplyBox" class="supply"><summary><span class="supname"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M7 19v-8l5-3 5 3v8M5 7l7-4 7 4m-7 6-2 3h3l-2 3"/></svg>箱变与可用直流功率</span><small>选填</small></summary><div class="fields">
-<label for="capMode">供电条件<select id="capMode"><option value="transformers">按单台箱变可用直流功率配置</option><option value="dc">按全站可用直流功率配置</option></select></label>
-<label for="capacity"><span id="capacityCaption">可用直流功率</span><div class="unit"><input id="capacity" type="number" step="any" min="0" placeholder="待核定可留空"><span id="capUnit">kW</span></div></label>
-<label for="transformerCount" id="transformerCountBox" hidden>可申请的同规格箱变数量<div class="unit"><input id="transformerCount" type="number" min="1" max="64" step="1" placeholder="填写台数"><span>台</span></div></label>
+<label for="capMode">供电条件<select id="capMode"><option value="none">暂不限定供电容量</option><option value="transformers">按单台箱变可用直流功率配置</option><option value="dc">按全站可用直流功率配置</option></select></label>
+<label for="capacity" id="capacityBox"><span id="capacityCaption">可用直流功率</span><div class="unit"><input id="capacity" type="number" step="any" min="0" placeholder="待核定可留空"><span id="capUnit">kW</span></div></label>
+<label for="transformerCount" id="transformerCountBox" hidden>可申请的同规格箱变数量<div class="unit"><input id="transformerCount" type="number" min="1" max="64" step="1" placeholder="默认 1 台"><span>台</span></div></label>
 </div><p class="fieldhint" id="supplyHint"></p></details>
 </div><aside class="intakesummary" aria-label="本次设计工况"><small><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13.5 2-9 12h6l-1 8 10-13h-7l1-7Z"/></svg>本次设计工况</small><h3 id="livePower"></h3><p id="liveLoad"></p><div id="liveTerm"></div><div id="liveCap"></div></aside></div>
 <div class="accordions"><details id="extraFilters"><summary>车型与设备条件</summary><div id="truckFields" class="fields" hidden><label for="fleet">车型及充电需求<select id="fleet"><option value="unknown">车型待确认</option><option value="known">车型与充电需求已确认</option></select></label>
@@ -1157,8 +1193,8 @@ function transformerPlans(q,records){
       const d=designCheck(p,sub),bill=quoteFor(p),cabinets=components(p).reduce((s,b)=>s+b.n*b.host.cabinets,0);
       const airRating=q.scene==="truck"?Math.min(400,...components(p).filter(b=>b.terminal?.cooling!=="liquid").map(b=>b.rated)):0;
       const geometry=cityAirGeometry(p,sub);
-      const tail=geometry?cityAirTie(geometry,bill.missing,bill.known):[bill.missing,bill.known,cabinets];
-      const rank=[-d.served,-d.targetDelivered,-d.floorKw,-airRating,...tail,p.units];
+      const tail=geometry?[...cityAirTie(geometry,bill.missing,bill.known),p.units]:[bill.missing,bill.known,cabinets];
+      const rank=[-d.served,-d.targetDelivered,-d.floorKw,-airRating,...tail];
       const current=unique.get(p.power);
       if(!current||compareTuple(rank,current.rank)<0)unique.set(p.power,{p,bays,power:p.power,served:d.served,del:d.targetDelivered,min:d.floorKw,
         cost:bill.known,missing:bill.missing,cabinets,loadMoment:geometry?.loadMoment??0,hostMoment:geometry?.hostMoment??0,rank});
@@ -1543,7 +1579,7 @@ function powerBanks(plan,q){
   return sections.flatMap(({plan:p,bays})=>{
     const groups=Array.from({length:p.n},(_,i)=>{
       const pairs=Math.floor(p.layout.dual/p.n)+(i<p.layout.dual%p.n?1:0);
-      return {kw:p.host.kw,rated:p.rated,independent:p.host.independent,moduleKw:p.terminal?p.host.moduleKw:null,
+      return {liquidOnly:p.terminal?.cooling==="liquid",kw:p.host.kw,rated:p.rated,independent:p.host.independent,moduleKw:p.terminal?p.host.moduleKw:null,
         wetCars:p.wetTerminal?p.wetBays:0,wetRated:p.wetTerminal?.amps,wetTarget:q.liquidTarget??q.targetPerCar,
         cityLiquid:q.scene==="city" && p.terminal?.cooling==="liquid",
         target:p.terminal?.cooling==="liquid"?(q.liquidTarget??q.targetPerCar):q.targetPerCar,cabinetAmps:p.host.cabinetAmps,limit:p.bankLimit,model:p.host.model,pairs,ports:2*pairs,cars:0};
@@ -1823,16 +1859,19 @@ function substitution(entry,index,host){
 // Extra power available to another vehicle cannot offset a shortfall here.
 function designCheck(p,q,settings=q.sim||{voltage:q.scene==="truck"?750:400,acceptance:null}){
   const groups=powerBanks(p,q),per=gunsPerVehicle(q.scene),wanted={...settings,acceptance:Math.min(settings.acceptance??Infinity,q.targetPerCar)};
-  let targetDelivered=0,delivered=0,floorKw=Infinity,served=0,cars=0;
+  let targetDelivered=0,delivered=0,floorKw=Infinity,served=0,cars=0,liquidServed=0;
   for(const g of groups){
     const target=g.target??q.targetPerCar,at=g.wetCars?sharedTruckSnapshot(g,g.cars-g.wetCars,g.wetCars,settings,null,true):
       chargeAt(g,g.cars,per,{...wanted,acceptance:Math.min(settings.acceptance??Infinity,target)});
     delivered+=chargeAt(g,g.cars,per,settings).total;
     targetDelivered+=at.total;cars+=at.cars;
-    for(const [kw,n] of at.rates){floorKw=Math.min(floorKw,kw);if(!g.wetCars && kw+1e-7>=target)served+=n;}
-    if(g.wetCars)served+=at.classes.air.served+at.classes.liquid.served;
+    for(const [kw,n] of at.rates){
+      floorKw=Math.min(floorKw,kw);
+      if(!g.wetCars && kw+1e-7>=target){served+=n;if(g.liquidOnly)liquidServed+=n;}
+    }
+    if(g.wetCars){served+=at.classes.air.served+at.classes.liquid.served;liquidServed+=at.classes.liquid.served;}
   }
-  return {floorKw,delivered,served,targetDelivered,meets:cars===q.bays && served===q.bays && p.power+1e-7>=q.siteTarget};
+  return {floorKw,delivered,served,liquidServed,targetDelivered,meets:cars===q.bays && served===q.bays && p.power+1e-7>=q.siteTarget};
 }
 function designBankCars(host,amps,limit,q){
   const per=gunsPerVehicle(q.scene),g={cityLiquid:q.scene==="city" && !!q.liquidBank,kw:host.kw,rated:amps,moduleKw:host.kind==="split"?host.moduleKw:null,cabinetAmps:host.cabinetAmps,independent:host.independent,pairs:limit,ports:limit};
@@ -2414,7 +2453,412 @@ function coolingTrial(entry,records){
   }
   return null;
 }
-</script><script>const db=JSON.parse(document.getElementById("payload").textContent);
+</script><script>// Manual configurations use the same cabinet, terminal, supply and power models
+// as generated schemes. Inputs refer to catalogue rows, including their version.
+function manualPlanRows(plan,q){
+  return transformerParts(plan,q.bays).map((part,index)=>{
+    const p=part.plan;
+    return {
+      sourceIndex:index, label:part.label, kind:p.host.kind,
+      hostRow:p.host.row, hostCount:p.n, bays:part.bays,
+      terminalRow:p.terminal?.row||0, wetTerminalRow:p.wetTerminal?.row||0,
+      wetBays:p.wetBays??(p.terminal?.cooling==="liquid"?part.bays:0),
+      dualCount:p.layout.dual, transformerIndex:part.transformerIndex||0
+    };
+  });
+}
+
+function manualPlanBlockReason(plan){
+  if(plan.preview || components(plan).some(p=>p.host.previewOnly))return "请先选用供货状态已确认的机型，再调整设备配置。";
+  if(plan.upgrade?.expansion || plan.expandedLiquid)return "本方案需扩容。请先更新项目供电条件，或选择现有容量下的方案进行调整。";
+  return "";
+}
+
+function manualDeviceOptions(plan,q,records){
+  const approved=records.filter(p=>p.lines.includes(q.scene) && !p.issues.length && !p.previewOnly &&
+    (!q.cert || p.cert==="有") && (!q.report || p.report==="有"));
+  const allowed=new Set(plan.manualBaseline?.kinds??components(plan).map(p=>p.host.kind));
+  const acceptsAir=p=>p.amps>=(q.current||0) && (q.scene!=="truck" || ([300,400].includes(p.amps) && (!q.truckRating||p.amps===q.truckRating)));
+  const hosts=approved.filter(p=>allowed.has(p.kind) && (!q.unit||p.kw===q.unit) &&
+    (!q.transformer||p.kw<=q.transformer.perKw) && (p.kind==="split" || (q.scene==="truck" && p.guns.includes(2) && acceptsAir(p))));
+  const terminals=approved.filter(p=>p.kind==="terminal" && p.listedGuns?.length && (q.scene!=="truck"||p.listedGuns.includes(2)) &&
+    (p.cooling==="liquid"?p.amps>=(q.current||0) && (!q.liquidRating || p.amps===q.liquidRating):acceptsAir(p)));
+  return {hosts,terminals};
+}
+
+function manualGroup(row,q,options){
+  const host=options.hosts.find(h=>h.row===Number(row.hostRow));
+  if(!host)return {error:"请选择符合产品线、设备形式、单台功率和证书要求的主机。"};
+  const n=Number(row.hostCount),bays=Number(row.bays),per=gunsPerVehicle(q.scene),ports=bays*per;
+  if(!Number.isSafeInteger(n) || n<1 || !Number.isSafeInteger(bays) || bays<1)return {error:"主机数量和车位数均须为正整数。"};
+  if(ports>10000)return {error:"本期可配置的充电枪总数最多为 10,000 把。"};
+  if(q.transformer && (!Number.isInteger(Number(row.transformerIndex)) || Number(row.transformerIndex)<1 || Number(row.transformerIndex)>q.transformer.count))return {error:"请选择本设备组接入的箱变。"};
+  const pack=(leaf,count,wet)=>({plan:leaf,bays:count,wet,transformerIndex:q.transformer?Number(row.transformerIndex):0,
+    label:(q.transformer?"箱变 "+Number(row.transformerIndex)+" · ":"")+
+      (leaf.wetTerminal?"风冷与液冷终端共用主机":leaf.terminal?(wet?"分体主机与液冷终端":"分体主机与风冷终端"):"一体式充电机")});
+  function leaf(h,t,count,places,layout,cap){
+    return {host:h,terminal:t,n:count,layout,ports:places*per,cap,rated:(t||h).amps,power:count*h.kw,
+      extra:count*h.kw,units:count*h.cabinets+(t?layout.count:0)};
+  }
+  if(host.kind==="integrated"){
+    if(Number(row.terminalRow)||Number(row.wetTerminalRow))return {error:"一体式充电机已含充电枪，请移除外接终端。"};
+    if(bays!==n)return {error:"每台双枪一体式充电机服务 1 个重卡车位，请将台数与车位数设为相同。"};
+    return {parts:[pack(leaf(host,null,n,bays,{single:0,dual:n,count:n},2),bays,0)]};
+  }
+  const terminal=options.terminals.find(t=>t.row===Number(row.terminalRow));
+  if(!terminal)return {error:"请选择符合本项目额定电流、枪型和证书要求的终端。"};
+  if(n>bays)return {error:"每台主机至少需要连接一个车位，请减少主机或增加车位。"};
+  if(Number(row.wetTerminalRow)){
+    const wet=options.terminals.find(t=>t.row===Number(row.wetTerminalRow));
+    const wetBays=Number(row.wetBays);
+    if(q.scene!=="truck" || terminal.cooling!=="air" || wet?.cooling!=="liquid" ||
+      !Number.isSafeInteger(wetBays) || wetBays<1 || wetBays>=bays)return {error:"共用主机需要风冷终端和液冷双枪终端，液冷车位应在 1 至本组车位数减 1 之间。"};
+    if(n>1){
+      // Split each truck pair as a unit. Giving larger banks the first
+      // remainder keeps each liquid allocation within its local bay count.
+      const parts=[];
+      for(let i=0;i<n;i++){
+        const places=Math.floor(bays/n)+(i<bays%n?1:0);
+        const liquid=Math.floor(wetBays/n)+(i<wetBays%n?1:0);
+        const child={...row,hostCount:1,bays:places,wetBays:liquid,
+          wetTerminalRow:liquid>0 && liquid<places?wet.row:0,
+          terminalRow:liquid===places?wet.row:terminal.row};
+        const location=manualGroup(child,q,options);
+        if(location.error)return {error:"按主机均分车位时，第 "+(i+1)+" 台："+location.error+" 也可按各台主机的接线分别添加设备组。"};
+        parts.push(...location.parts);
+      }
+      return {parts};
+    }
+    const shared=makeSharedTruckLeaf(q,host,terminal,wet,bays-wetBays,wetBays);
+    if(!shared)return {error:"该主机的风冷及液冷出线路数、电流或可配终端数量与本组不匹配。"};
+    return {parts:[pack(shared,bays,wetBays)]};
+  }
+  const wet=terminal.cooling==="liquid",h=wet?liquidHostVariant(host,terminal):host;
+  if(!h)return {error:"该主机没有已核实的液冷输出接口，请选择可配液冷接口的主机。"};
+  const cap=simultaneousRoutes(h,terminal.amps);
+  const gunTypes=terminal.listedGuns;
+  if(wet && !gunTypes.includes(per))return {error:"所选液冷终端的枪数与车辆充电方式不匹配。"};
+  const minRoutes=h.minRoutes||1;
+  if(ports<n*minRoutes || ports>n*cap)return {error:"按所选额定电流，每台主机可接 "+minRoutes+" 至 "+cap+" 把枪，本组需要 "+ports+" 把。请调整车位、主机或终端。"};
+  const maxDual=Math.min(Math.floor(ports/2),ports-n,n*Math.floor(cap/2));
+  const auto=row.dualCount==null || row.dualCount==="";
+  const dual=q.scene==="truck"?bays:auto?(gunTypes.includes(2)?maxDual:0):Number(row.dualCount);
+  const single=ports-2*dual;
+  if(!Number.isSafeInteger(dual) || dual<0 || dual>maxDual || (dual && !gunTypes.includes(2)) || (single && !gunTypes.includes(1)))return {error:"双枪终端数量与本组车位或机型不匹配。每台双枪终端占用同一主机的两个接口，其余车位须有可选的单枪终端。"};
+  const layout={single,dual,count:single+dual};
+  // powerBanks keeps each complete terminal on one cabinet. Check the least
+  // loaded cabinet as well as the total number of conventional/liquid outlets.
+  const p=leaf(h,terminal,n,bays,layout,cap);
+  if(powerBanks(p,{...q,bays}).some(g=>g.ports<minRoutes || g.ports>cap))return {error:"分配后有主机的接枪数量超出可用范围。请拆分设备组，分别填写各台主机的车位数。"};
+  return {parts:[pack(p,bays,wet?bays:0)]};
+}
+
+// Preserve quoted cabinet hardware on terminal-only substitutions. Reserve
+// unchanged air / already dedicated liquid cabinets before allocating retained
+// cabinets to a group of liquid outlets. Additional new cabinets are quoted
+// with their dedicated liquid outlet configuration.
+function manualRetainedCabinets(original,newParts,q){
+  const balance=new Map();
+  const id=b=>[b.transformerIndex||0,b.plan.host.row].join("/");
+  const needsDedicated=b=>b.plan.terminal?.cooling==="liquid" && !keepsHostPrice(b.plan);
+  for(const b of original){
+    const k=[b.transformerIndex,b.hostRow].join("/"),v=balance.get(k)||{standard:0,dedicated:0};
+    v[b.dedicated?"dedicated":"standard"]+=b.count;balance.set(k,v);
+  }
+  for(const b of newParts){
+    const v=balance.get(id(b));
+    if(v && !needsDedicated(b))v.standard=Math.max(0,v.standard-b.plan.n);
+  }
+  const result=[];
+  for(const b of newParts){
+    const v=balance.get(id(b));
+    if(!v || !needsDedicated(b)){result.push(b);continue;}
+    const dedicated=Math.min(v.dedicated,b.plan.n);
+    v.dedicated-=dedicated;
+    const retained=Math.min(v.standard,b.plan.n-dedicated);
+    v.standard-=retained;
+    if(!retained){result.push(b);continue;}
+    if(retained===b.plan.n){b.plan.retainedHostRow=b.plan.host.row;result.push(b);continue;}
+    const banks=powerBanks(b.plan,{...q,bays:b.bays});
+    for(const [i,bank] of banks.entries()){
+      const p={...b.plan,n:1,ports:bank.ports,power:b.plan.host.kw,
+        layout:{single:bank.ports-2*bank.pairs,dual:bank.pairs,count:bank.ports-bank.pairs}};
+      p.units=p.host.cabinets+p.layout.count;
+      if(i<retained)p.retainedHostRow=p.host.row;
+      result.push({...b,bays:bank.cars,wet:bank.cars,plan:p});
+    }
+  }
+  return result;
+}
+
+function applyManualPlan(plan,q,rows,records){
+  const fail=error=>({error,plan:null,q});
+  const reason=manualPlanBlockReason(plan);
+  if(reason)return fail(reason);
+  if(!Array.isArray(rows)||!rows.length)return fail("请至少保留一个设备组。");
+  const per=gunsPerVehicle(q.scene);
+  const count=rows.reduce((total,row)=>total+Number(row.bays),0);
+  if(count*per>10000)return fail("本期可配置的充电枪总数最多为 10,000 把。");
+  const options=manualDeviceOptions(plan,q,records),parts=[];
+  for(const [i,row] of rows.entries()){
+    const group=manualGroup(row,q,options);
+    if(group.error)return fail("第 "+(i+1)+" 组："+group.error);
+    parts.push(...group.parts);
+  }
+  const power=parts.reduce((total,b)=>total+b.plan.power,0);
+  if(power<q.low || power>(q.nameplateMax??Infinity))return fail("所配装机功率为 "+power+" kW，超出指定的装机功率范围。请核对设备数量或项目要求。");
+  const supply=q.usableCap??Infinity;
+  const wiredLimit=components(plan).reduce((total,p)=>total+p.n*Math.min(p.host.kw,p.bankLimit??Infinity),0);
+  const initialLimit=Math.min(plan.upgrade?.capacity??Infinity,plan.operating??Infinity,wiredLimit);
+  const baseline=plan.manualBaseline??{
+    kinds:[...new Set(components(plan).map(p=>p.host.kind))],
+    installed:plan.power,
+    limit:initialLimit<plan.power?initialLimit:null,
+    hardware:transformerParts(plan,q.bays).map(b=>({
+      transformerIndex:b.transformerIndex||0,hostRow:b.plan.host.row,count:b.plan.n,
+      dedicated:b.plan.terminal?.cooling==="liquid" && !keepsHostPrice(b.plan)
+    }))
+  };
+  const capped=!q.transformer && baseline.limit!=null;
+  const runLimit=capped?Math.min(supply,baseline.limit):supply;
+  if(power>supply && !(capped && power<=baseline.installed))return fail("所配装机功率为 "+power+" kW，全站可用直流功率为 "+supply+" kW。请减少主机数量或选择较小机型。");
+  const wet=parts.reduce((total,b)=>total+b.wet,0),air=count-wet;
+  const cooling=wet?(air?"mixed":"liquid"):"air";
+  const airRate=q.manualAirTarget??(q.cooling==="liquid"?(q.scene==="truck"?320:60):q.targetPerCar);
+  const liquidRate=q.manualLiquidTarget??(q.cooling==="air"&&q.scene==="city"?CITY_LIQUID_KW:q.liquidTarget);
+  const scope={...q,bays:count,ports:count*per,cooling,liquidPorts:wet*per,
+    targetPerCar:air?airRate:liquidRate,liquidTarget:liquidRate,siteTarget:air*airRate+wet*liquidRate,
+    manualAirTarget:airRate,manualLiquidTarget:liquidRate,autoPorts:false,inferred:false,keepPorts:true};
+  const blocks=manualRetainedCabinets(baseline.hardware,parts,scope);
+  let result;
+  if(q.transformer){
+    const groups=Array.from({length:q.transformer.count},()=>({air:0,liquid:0,power:0}));
+    for(const b of blocks){
+      const g=groups[b.transformerIndex-1];
+      g.air+=b.bays-b.wet;g.liquid+=b.wet;g.power+=b.plan.power;
+      if(g.power>q.transformer.perKw)return fail("箱变 "+b.transformerIndex+" 接入设备 "+g.power+" kW，超过单台可用的 "+q.transformer.perKw+" kW。请调整设备数量或分配到其他箱变。");
+    }
+    scope.transformer={...q.transformer,groups:groups.map(({air,liquid})=>({air,liquid})),retainedAirBays:air,retainedLiquidBays:wet};
+    result=transformerRebuild(scope,blocks);
+    if(!result)return fail("设备、出线与箱变之间的分配不满足功率约束，请核对各组接入的箱变。");
+  }else if(power>runLimit){
+    result=liquidCandidate(scope,blocks,runLimit);
+  }else{
+    result=blocks.length===1?{...blocks[0].plan}:assemble(blocks,"blocks");
+    result.operating=power;
+  }
+  result.manualBaseline=baseline;
+  result.liquidDesign=wet>0;
+  result.cabinets=components(result).reduce((n,p)=>n+p.n*p.host.cabinets,0);
+  result.label="手动配置";
+  result.id="manual/"+blocks.map(b=>[b.transformerIndex,b.bays,planId(b.plan),b.plan.retainedHostRow||0].join(":")).join("/");
+  Object.assign(result,designCheck(result,scope));
+  const bill=quoteFor(result);
+  result.price=bill.total;result.knownCost=bill.known;
+  return {plan:result,q:scope,error:""};
+}
+
+// Unsaved fields belong to the open editor. Applying a valid draft updates only that plan.
+function manualHostName(host){
+  const count=host.cabinets>1?" · "+host.cabinets+" 柜并机":"";
+  return host.model.trim()+" · "+host.kw+" kW · "+host.ver+count;
+}
+function manualTerminalName(t){
+  return t.model.replace(/\s+/g,"").replace(/[（(][单双]枪[）)]/g,"")+" · "+t.amps+" A · "+
+    (t.listedGuns.length>1?"单枪或双枪":t.listedGuns.includes(2)?"双枪":"单枪");
+}
+function manualSelect(key,label,choices,value,placeholder){
+  const selected=choices.some(c=>String(c[0])===String(value));
+  let options=selected&&!placeholder?"":'<option value=""'+(selected?"":" selected")+'>'+esc(placeholder||"请选择")+'</option>';
+  options+=choices.map(([id,name])=>'<option value="'+esc(id)+'"'+(String(id)===String(value)?' selected':'')+'>'+esc(name)+'</option>').join("");
+  return '<label class="me-field"><span>'+esc(label)+'</span><select data-me-field="'+key+'">'+options+'</select></label>';
+}
+function manualNumber(key,label,value,min,placeholder=""){
+  return '<label class="me-field"><span>'+esc(label)+'</span><input type="number" inputmode="numeric" step="1" min="'+min+'" max="10000" data-me-field="'+key+'" value="'+esc(value??"")+'" placeholder="'+esc(placeholder)+'"></label>';
+}
+function manualCatalog(entry){
+  const choices=manualDeviceOptions(entry.plan,entry.q,db.records);
+  return {hosts:[...choices.hosts].sort((a,b)=>a.kw-b.kw||a.row-b.row),
+    terminals:choices.terminals,byRow:new Map(db.records.map(p=>[Number(p.row),p]))};
+}
+function manualMode(row,catalog){
+  if(row.coolingMode)return row.coolingMode;
+  if(Number(row.wetTerminalRow))return "mixed";
+  return catalog.byRow.get(Number(row.terminalRow))?.cooling==="liquid"?"liquid":"air";
+}
+function manualLayoutKey(row){
+  return [row.hostRow,row.terminalRow,row.hostCount,row.bays].map(Number).join("/");
+}
+function manualRowHtml(row,index,count,entry,catalog){
+  const {q}=entry,host=catalog.byRow.get(Number(row.hostRow)),integrated=host?.kind==="integrated";
+  const hostOptions=catalog.hosts.map(h=>[h.row,manualHostName(h)]);
+  const splitTerminals=catalog.terminals.filter(t=>t.cooling==="liquid" ? !!host?.liquidRange :
+    host?.kind==="split" && simultaneousRoutes(host,t.amps)>0);
+  const mode=manualMode(row,catalog),truck=q.scene==="truck";
+  const coolOptions=[["air","风冷终端"]];
+  if(splitTerminals.some(t=>t.cooling==="liquid")){
+    coolOptions.push(["liquid","液冷终端"]);
+    if(truck && splitTerminals.some(t=>t.cooling==="air"))coolOptions.push(["mixed","风冷与液冷终端共用主机"]);
+  }
+  const hasMode=coolOptions.some(c=>c[0]===mode);
+  const termOptions=kind=>splitTerminals.filter(t=>t.cooling===kind).map(t=>[t.row,manualTerminalName(t)]);
+  const terminal=catalog.byRow.get(Number(row.terminalRow));
+  const groupIndex='设备组 '+(index+1);
+  const layoutKey=row.layoutKey??manualLayoutKey(row);
+  const previousDual=row.previousDual??row.dualCount??"";
+  const autoHint=String(previousDual)!=="" && manualLayoutKey(row)===layoutKey ? "自动（当前 "+previousDual+" 台）":"自动配齐";
+  const transformer=q.transformer;
+  let detail="";
+  if(!integrated && host){
+    const mainCooling=mode==="liquid"?"liquid":"air";
+    detail+=manualSelect("coolingMode","终端配置",coolOptions,hasMode?mode:"air");
+    detail+=manualSelect("terminalRow",mode==="mixed"?"风冷终端型号":"终端型号",termOptions(mainCooling),row.terminalRow);
+    if(mode==="mixed"){
+      detail+=manualSelect("wetTerminalRow","液冷终端型号",termOptions("liquid"),row.wetTerminalRow);
+      detail+=manualNumber("wetBays","其中液冷车位数",row.wetBays,1);
+    }
+    if(!truck && terminal?.listedGuns.includes(1) && terminal.listedGuns.includes(2)){
+      detail+=manualNumber("dualCount","双枪终端台数（选填）",row.explicitDual??"",0,autoHint);
+    }
+  }
+  const tx=transformer?.count>1?manualSelect("transformerIndex","接入箱变",
+    Array.from({length:transformer.count},(_,i)=>[i+1,"箱变 "+(i+1)]),row.transformerIndex):"";
+  return '<fieldset class="me-group" data-me-row data-tx="'+esc(row.transformerIndex||0)+'" data-layout-key="'+esc(layoutKey)+'" data-previous-dual="'+esc(previousDual)+'"><legend>'+groupIndex+'</legend>'+
+    '<div class="me-groupbar"><strong data-me-ports></strong><button type="button" data-me-action="remove" aria-label="移除'+groupIndex+'"'+(count<2?' disabled':'')+'>移除本组</button></div>'+
+    '<div class="me-grid">'+manualSelect("hostRow","设备型号",hostOptions,row.hostRow)+
+    manualNumber("hostCount",integrated?"一体机台数":host?.cabinets>1?"并机柜组数量":"主机台数",row.hostCount,1)+
+    manualNumber("bays","本组车位总数",row.bays,1)+tx+detail+'</div></fieldset>';
+}
+function manualDraftTotal(rows,entry,catalog){
+  let bays=0,kw=0,complete=true;
+  for(const r of rows){
+    const n=Number(r.hostCount),b=Number(r.bays),h=catalog.byRow.get(Number(r.hostRow));
+    if(!(Number.isSafeInteger(n)&&n>0&&Number.isSafeInteger(b)&&b>0&&h)){complete=false;break;}
+    bays+=b;kw+=n*h.kw;
+  }
+  if(!complete)return "请补全设备型号、数量和车位数。";
+  return num(bays)+" 个车位 · "+num(bays*gunsPerVehicle(entry.q.scene))+" 把枪 · 装机 "+num(kw)+" kW";
+}
+function renderManualEditor(entry){
+  const reason=manualPlanBlockReason(entry.plan);
+  const summary='<summary>手动调整设备和车位</summary>';
+  if(reason)return '<details class="manual-editor">'+summary+'<p class="me-help">'+esc(reason)+'</p></details>';
+  const catalog=manualCatalog(entry),rows=manualPlanRows(entry.plan,entry.q);
+  const html=rows.map((r,i)=>manualRowHtml(r,i,rows.length,entry,catalog)).join("");
+  const guns=entry.q.scene==="truck"?"每个重卡车位按两把枪配置。":"每个城市快充车位按一把枪配置。";
+  const reset=entry.manual?'<button type="button" class="outline" data-me-action="restore">恢复推荐配置</button>':"";
+  return '<details class="manual-editor" data-me-editor data-me-slot="'+esc(entry.slot)+'">'+summary+
+    '<div class="me-body"><p class="me-help">'+guns+' 本组车位总数由组内设备共同服务。</p>'+
+    '<div data-me-rows>'+html+'</div><button type="button" class="outline me-add" data-me-action="add">添加设备组</button>'+
+    '<div class="me-foot"><div><span>调整后合计</span><strong data-me-total>'+esc(manualDraftTotal(rows,entry,catalog))+'</strong></div>'+
+    '<div class="me-actions">'+reset+'<button type="button" class="action" data-me-action="apply">应用到方案 '+esc(entry.slot)+'</button></div></div>'+
+    '<p class="me-error" data-me-error tabindex="-1" role="alert" hidden></p></div></details>';
+}
+function readManualDraft(editor){
+  return Array.from(editor.querySelectorAll("[data-me-row]"),group=>{
+    const read=key=>group.querySelector('[data-me-field="'+key+'"]')?.value??"";
+    const row={hostRow:read("hostRow"),hostCount:read("hostCount"),bays:read("bays"),terminalRow:read("terminalRow")||0,
+      wetTerminalRow:read("wetTerminalRow")||0,wetBays:read("wetBays")||0,explicitDual:read("dualCount"),layoutKey:group.dataset.layoutKey,previousDual:group.dataset.previousDual,
+      coolingMode:read("coolingMode"),transformerIndex:read("transformerIndex")||Number(group.dataset.tx)};
+    // Keep the current single/dual mix on untouched rows. When bays or cabinets
+    // change, fit the revised gun count unless the user specified an exact quantity.
+    row.dualCount=row.explicitDual!==""?row.explicitDual:manualLayoutKey(row)===row.layoutKey && row.previousDual!==""?row.previousDual:null;
+    return row;
+  });
+}
+function updateManualTotals(editor,rows,entry,catalog){
+  editor.querySelector("[data-me-total]").textContent=manualDraftTotal(rows,entry,catalog);
+  const per=gunsPerVehicle(entry.q.scene);
+  editor.querySelectorAll("[data-me-row]").forEach((node,i)=>{
+    const r=rows[i],host=catalog.byRow.get(Number(r.hostRow));
+    const dual=node.querySelector('[data-me-field="dualCount"]');
+    if(dual)dual.placeholder=node.dataset.previousDual!=="" && manualLayoutKey(r)===node.dataset.layoutKey
+      ? "自动（当前 "+node.dataset.previousDual+" 台）":"自动配齐";
+    const bays=Number(r.bays),ports=Number.isSafeInteger(bays)&&bays>0?num(bays*per)+" 把枪":"车位数待填写";
+    node.querySelector("[data-me-ports]").textContent=host?host.kw+" kW × "+(r.hostCount||"…")+" · "+ports:ports;
+  });
+}
+function editManualRows(editor,entry,catalog,rows,index,focus){
+  editor.querySelector("[data-me-rows]").innerHTML=rows.map((r,i)=>manualRowHtml(r,i,rows.length,entry,catalog)).join("");
+  updateManualTotals(editor,readManualDraft(editor),entry,catalog);
+  const fields=editor.querySelectorAll("[data-me-row]");
+  fields[index]?.querySelector('[data-me-field="'+focus+'"]')?.focus({preventScroll:true});
+}
+function setupManualEditor(){
+  const result=$("result");
+  // The surrounding detail is rebuilt when a different recommendation is opened.
+  result.addEventListener("toggle",e=>{
+    const editor=e.target;
+    if(editor.matches?.("[data-me-editor]") && editor.open){
+      const entry=activeEntry();
+      if(entry && entry.slot===editor.dataset.meSlot)updateManualTotals(editor,readManualDraft(editor),entry,manualCatalog(entry));
+    }
+  },true);
+  const context=target=>{
+    const editor=target.closest("[data-me-editor]"),entry=activeEntry();
+    if(!editor||!entry||editor.dataset.meSlot!==entry.slot)return null;
+    const error=editor.querySelector("[data-me-error]");
+    return {editor,entry,error,rows:readManualDraft(editor),catalog:manualCatalog(entry)};
+  };
+  result.addEventListener("input",e=>{
+    if(!e.target.matches("[data-me-field]"))return;
+    if(e.target.dataset.meField==="dualCount")e.target.closest("[data-me-row]").dataset.previousDual="";
+    const ctx=context(e.target);
+    if(ctx){ctx.error.hidden=true;updateManualTotals(ctx.editor,ctx.rows,ctx.entry,ctx.catalog);}
+  });
+  result.addEventListener("change",e=>{
+    const field=e.target.dataset.meField;
+    if(!["hostRow","coolingMode","terminalRow"].includes(field))return;
+    const ctx=context(e.target);
+    if(!ctx)return;
+    const {editor,entry,rows,catalog}=ctx;
+    const index=[...editor.querySelectorAll("[data-me-row]")].indexOf(e.target.closest("[data-me-row]"));
+    const r=rows[index],host=catalog.byRow.get(Number(r.hostRow));
+    if(field==="hostRow" && !host?.liquidRange)r.coolingMode="air";
+    if(field==="coolingMode"){
+      const t=catalog.byRow.get(Number(r.terminalRow));
+      if((r.coolingMode==="liquid")!==(t?.cooling==="liquid"))r.terminalRow=0;
+      if(r.coolingMode==="mixed" && !Number(r.wetBays))r.wetBays=1;
+    }
+    if(field==="terminalRow"||field==="coolingMode"){r.dualCount=null;r.explicitDual="";r.previousDual="";}
+    editManualRows(editor,entry,catalog,rows,index,field);
+  });
+  result.addEventListener("click",e=>{
+    const button=e.target.closest("[data-me-action]");
+    if(!button)return;
+    const ctx=context(button);
+    if(!ctx)return;
+    const {editor,entry,rows,catalog,error}=ctx;error.hidden=true;
+    const action=button.dataset.meAction;
+    if(action==="restore"){restoreManualEdit(entry);return;}
+    if(action==="add"){
+      const last=rows[rows.length-1];
+      rows.push({...last,hostCount:1,bays:1,wetBays:0,wetTerminalRow:0,coolingMode:last.coolingMode==="mixed"?"air":last.coolingMode,dualCount:null,explicitDual:"",previousDual:""});
+      editManualRows(editor,entry,catalog,rows,rows.length-1,"hostRow");
+      return;
+    }
+    if(action==="remove"){
+      const index=[...editor.querySelectorAll("[data-me-row]")].indexOf(button.closest("[data-me-row]"));
+      if(rows.length<2||index<0)return;
+      rows.splice(index,1);
+      editManualRows(editor,entry,catalog,rows,Math.min(index,rows.length-1),"hostRow");
+      return;
+    }
+    if(action==="apply"){
+      let message="";
+      const incomplete=rows.findIndex(r=>r.coolingMode==="mixed" && (!Number(r.wetTerminalRow)||!Number(r.wetBays)));
+      if(incomplete>=0)message="请为设备组 "+(incomplete+1)+" 选择液冷终端并填写液冷车位数。";
+      if(!message){
+        const edited=applyManualPlan(entry.plan,entry.q,rows,db.records);
+        if(!edited.error){commitManualEdit(entry,edited);return;}
+        message=edited.error;
+      }
+      error.textContent=message;error.hidden=false;error.focus({preventScroll:true});
+    }
+  });
+}
+
+const db=JSON.parse(document.getElementById("payload").textContent);
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num=n=>n.toLocaleString("zh-CN",{maximumFractionDigits:2});
@@ -2427,10 +2871,21 @@ const presets={
 };
 const defaults={cooling:"air",liquidPorts:"",liquidRating:"",liquidTarget:"",targetPerCar:"",capMode:"dc",capacity:"",transformerCount:"",fleet:"unknown",truckRating:"",
   kind:"dc",ports:"",current:"",low:"",high:"",unit:"",cert:false,report:false,brief:"",pending:""};
-function newState(line){return {form:{...defaults,...presets[line][0][1]},example:true,calculated:true,active:"",applied:"",preset:"0",open:{},status:"",edited:[],extracted:[],fromPreset:true,custom:new Map(),coolingChoice:new Map(),sim:{voltage:line==="city"?400:750,acceptance:null}};}
-function blankState(line){return {...newState(line),form:{...defaults,capMode:"transformers"},example:false,calculated:false,preset:"",fromPreset:false};}
+function newState(line){return {form:{...defaults,...presets[line][0][1]},example:true,calculated:true,autoUpdate:true,active:"",applied:"",preset:"0",open:{},status:"",edited:[],extracted:[],fromPreset:true,custom:new Map(),coolingChoice:new Map(),sim:{voltage:line==="city"?400:750,acceptance:null}};}
+function blankState(line){return {...newState(line),form:{...defaults,capMode:"transformers"},example:false,calculated:false,autoUpdate:false,preset:"",fromPreset:false};}
 const states={city:blankState("city"),truck:blankState("truck")};
 let line="city",library=false,exportEntries=[];
+let refreshTimer=null,observedDemand="";
+function formSignature(){
+  return JSON.stringify(Object.keys(defaults).map(id=>{
+    const field=$(id);
+    if(field.type==="checkbox")return field.checked;
+    return field.validity?.badInput ? null : field.value;
+  }));
+}
+function cancelRefresh(){
+  clearTimeout(refreshTimer);refreshTimer=null;
+}
 function capture(){
   const state=states[line];
   state.form=Object.fromEntries(Object.keys(defaults).map(k=>[k,typeof defaults[k]==="boolean"?$(k).checked:$(k).value]));
@@ -2438,6 +2893,7 @@ function capture(){
   state.status=$("parseStatus").textContent;
 }
 function restore(){
+  cancelRefresh();
   const s=states[line];
   $("liquidRating").innerHTML='<option value="">按需求选配</option><option value="600">限定额定 600 A</option><option value="800">限定额定 800 A</option>';
   for(const [k,v] of Object.entries(s.form))if(typeof defaults[k]==="boolean")$(k).checked=v;else $(k).value=v;
@@ -2450,8 +2906,8 @@ function restore(){
   $("formTitle").textContent=names[line]+"需求";$("libraryTitle").textContent=names[line]+"产品库";
   $("brief").placeholder=line==="city"?"例如：城市快充，8 个车位，其中 2 把液冷枪":"例如：重卡，9 个车位，1 台液冷双枪终端，单车目标功率 400 kW";
   $("category").innerHTML='<option value="">全部设备类型</option>'+["split",...(line==="truck"?["integrated"]:[]),"terminal"].map(k=>'<option value="'+k+'">'+types[k]+'</option>').join("");
-  $("search").value="";sync();
-  if(s.calculated)renderResults();else if(!s.form.ports && !s.form.capacity)empty("填写场站需求","填写本期充电车位数即可换算所需枪数。车位数未确定时，可按可用直流功率估算。");else empty("需求待核算","核对需求后点击「生成方案」。");
+  $("search").value="";sync();observedDemand=formSignature();
+  if(s.calculated||s.autoUpdate)renderResults();else if(!s.form.ports && !s.form.capacity)empty("填写场站需求","填写本期充电车位数即可换算所需枪数。车位数未确定时，可按可用直流功率估算。");else empty("需求待核算","核对需求后点击「生成方案」。");
   if(library)renderLibrary();
 }
 function readReq(){
@@ -2460,7 +2916,16 @@ function readReq(){
   for(const k of ["liquidPorts","liquidRating","liquidTarget","targetPerCar","capacity","transformerCount","truckRating","ports","low","high","current","unit"]){
     const el=$(k);q[k]=el.validity?.badInput?NaN:el.value===""?null:Number(el.value);
   }
-  if(q.capMode==="transformers" && [q.transformerCount,q.capacity].every(v=>v==null))q.capMode="dc";
+  if(q.capMode==="none"){
+    q.skipSupply=true;q.capMode="dc";q.capacity=null;
+  }else if(q.capMode==="transformers"){
+    if(q.capacity!=null && q.transformerCount==null){
+      q.transformerCount=1;q.assumedOneTransformer=true;
+    }else if(q.capacity==null && (q.transformerCount==null ||
+      (Number.isSafeInteger(q.transformerCount) && q.transformerCount>0 && q.transformerCount<=64))){
+      q.uncheckedTransformerCount=q.transformerCount;q.capMode="dc";
+    }
+  }
   if(q.capMode!=="transformers")q.transformerCount=null;
   if(line==="truck" && q.liquidPorts!=null)q.liquidPorts*=2;
   q.cooling=$("cooling").value;
@@ -2474,7 +2939,7 @@ function readReq(){
 function supplyNum(n){return n.toLocaleString("zh-CN",{maximumSignificantDigits:17});}
 function transformerSupplyText(q){
   const t=q.transformer;
-  return num(t.count)+" 台箱变，单台可用直流功率 "+supplyNum(t.perKw)+" kW，合计 "+supplyNum(t.totalKw)+" kW";
+  return (q.assumedOneTransformer?"台数留空，按 1 台箱变测算":num(t.count)+" 台箱变")+"，单台可用直流功率 "+supplyNum(t.perKw)+" kW，合计 "+supplyNum(t.totalKw)+" kW";
 }
 function transformerTrimText(q){
   const t=q.transformer;if(!t)return "";
@@ -2503,10 +2968,12 @@ function transformerPanel(plan,q){
   return '<section class="tfsheet"><h4>变压器配载</h4><p>'+esc(transformerSupplyText(q))+'。</p>'+(trim?'<p class="tftrim">'+esc(trim)+'</p>':'')+rows+'<p>全站装机功率 '+num(plan.power)+' kW，可用直流功率上限 '+supplyNum(q.usableCap)+' kW，'+designMargin(plan.power,q.siteTarget)+'，扣除装机后的供电剩余功率为 '+num(Math.max(0,q.usableCap-plan.power))+' kW。每个车位由同一台箱变供电，各台箱变的余量分别核算。</p></section>';
 }
 function siteText(q){
-  const cap=q.transformer?" · "+transformerSupplyText(q):q.usableCap==null?"":" · 全站可用直流功率 "+num(q.usableCap)+" kW";
+  const cap=q.transformer?" · "+transformerSupplyText(q):q.usableCap!=null?" · 全站可用直流功率 "+num(q.usableCap)+" kW":
+    q.uncheckedTransformerCount?" · "+num(q.uncheckedTransformerCount)+" 台箱变，单台可用直流功率待核，本次按车位选配":q.skipSupply?" · 按车位选配，供电容量待核":" · 可用直流功率待核";
   return (q.inferred?"暂估 ":"")+num(q.bays)+" 个车位 · "+num(q.ports)+" 把充电枪 · "+(q.scene==="truck"?"每车双枪":"每车单枪")+" · "+demandFormula(q)+" = "+num(q.siteTarget)+" kW（全站目标功率）"+cap+(q.cooling!=="air"?" · 液冷 "+num(q.liquidPorts)+" 把"+(q.ports>q.liquidPorts?"，风冷 "+num(q.ports-q.liquidPorts)+" 把":""):"");
 }
-function bayInputError(){
+function bayInputError(req){
+  if(req && req.ports==null && req.capacity==null)return "充电车位数和可用直流功率至少填写一项。";
   const el=$("ports");if(el.value===""&&!el.validity.badInput)return "";
   const n=el.valueAsNumber,max=10000/gunsPerVehicle(line);
   return Number.isSafeInteger(n)&&n>0&&n<=max?"":"车位数须为 1 至 "+num(max)+" 之间的整数。";
@@ -2526,17 +2993,19 @@ function sync(){
   $("liquidTarget").placeholder=truck?"默认与风冷车位相同":"默认 "+CITY_LIQUID_KW;
   $("coolHint").textContent=cooling==="air"?(truck?"重卡采用同一终端双枪同充。风冷终端优先选用每枪额定电流 400 A 的型号。":"城市快充按每个车位配置一把枪。"):truck?"1 台液冷双枪终端服务 1 辆重卡，其两把枪计入总枪数。选型优先满足车位数和枪数。":"城市液冷车位按单车单枪设计。默认车端目标为 "+num(CITY_LIQUID_V)+" V × "+num(CITY_LIQUID_A)+" A = "+num(CITY_LIQUID_KW)+" kW。可按车型调整。终端持续输出能力在方案中单独核算。";
   const mode=$("capMode").value,tf=mode==="transformers";
+  $("capacityBox").hidden=mode==="none";
   $("capacityCaption").textContent=tf?"单台箱变可用直流功率":"全站可用直流功率";
   $("capUnit").textContent="kW";$("transformerCountBox").hidden=!tf;
-  $("supplyHint").textContent=tf?"同规格箱变逐台核算，每个车位接入同一台箱变。请填写扣除其他负荷、预留容量及损耗后可用于充电的直流功率（kW）。如仅有箱变铭牌容量（kVA），须先核定可用直流功率。":"已知箱变台数和单台可用功率时，请切换为逐台配置。";
+  $("supplyHint").textContent=tf?"填写单台可供充电的直流功率（kW），台数留空按 1 台测算。仅知道箱变台数时可先填车位，待容量核定后再校核配载。箱变铭牌容量（kVA）须另行折算。":mode==="dc"?"填写扣除其他负荷、预留容量及损耗后的全站可用直流功率（kW）。车位数留空时按功率估算。":"按充电车位数生成方案，供电容量待核。";
   const req=readReq();
   // The intake summary describes the customer's original count. Architecture
   // eligibility and advisory-only options are evaluated in the comparison.
-  const demand=siteDemand(req.scene==="truck" && req.kind==="integrated" && req.cooling==="air"?{...req,kind:"dc"}:req),q=demand.q,error=bayInputError()||demand.error;$("demandHint").textContent=!$("ports").value && !$("capacity").value && !$("transformerCount").value?"填写建设规模，或按已知供电容量估算":error||siteText(q);
+  const demand=siteDemand(req.scene==="truck" && req.kind==="integrated" && req.cooling==="air"?{...req,kind:"dc"}:req),q=demand.q,error=bayInputError(req)||demand.error;
+  $("demandHint").textContent=error||siteText(q);
   $("livePower").textContent=error?"待核算":num(q.siteTarget)+" kW";
   $("liveLoad").textContent=error?"填写车位或供电条件后计算":demandFormula(q);
   $("liveTerm").textContent=error?"充电枪数待测算":q.liquidPorts?num(q.liquidPorts)+" 把液冷枪"+(q.ports>q.liquidPorts?" / "+num(q.ports-q.liquidPorts)+" 把风冷枪":""):num(q.ports)+" 把风冷枪";
-  $("liveCap").textContent=q.usableCap==null?"可用直流功率待确认":"可用直流功率 "+num(q.usableCap)+" kW";
+  $("liveCap").textContent=q.uncheckedTransformerCount?num(q.uncheckedTransformerCount)+" 台箱变，容量待核":q.usableCap==null?"可用直流功率待确认":"可用直流功率 "+num(q.usableCap)+" kW";
   if(!error && q.transformer){$("liveLoad").textContent=demandFormula(q);$("liveCap").textContent=transformerSupplyText(q);$("demandHint").textContent=siteText(q)+"。"+transformerTrimText(q);}
 }
 function layoutText(l){return [l.dual?"双枪 "+l.dual+" 台":"",l.single?"单枪 "+l.single+" 台":""].filter(Boolean).join("、");}
@@ -2567,9 +3036,42 @@ function coverageText(e){
   const kept=e.q.bays,need=e.requestedBays,per=gunsPerVehicle(e.q.scene);
   if(!need)return "按容量估算 "+num(kept)+" 个车位、"+num(e.plan.ports)+" 把枪";
   if(kept===need)return "保留全部 "+num(kept)+" 个车位、"+num(e.plan.ports)+" 把枪";
-  return "原需 "+num(need)+" 个车位、"+num(need*per)+" 把枪。本方案配 "+num(kept)+" 个车位、"+num(e.plan.ports)+" 把枪，少 "+num(need-kept)+" 个车位、"+num(need*per-e.plan.ports)+" 把枪";
+  const difference=kept-need;
+  return "原需 "+num(need)+" 个车位、"+num(need*per)+" 把枪。本方案配 "+num(kept)+" 个车位、"+num(e.plan.ports)+" 把枪，"+(difference>0?"增加 ":"减少 ")+num(Math.abs(difference))+" 个车位、"+num(Math.abs(e.plan.ports-need*per))+" 把枪";
+}
+function manualDemandFit(e){
+  const request=e.request,per=gunsPerVehicle(e.q.scene),wanted=e.requestedBays;
+  const wet=e.q.liquidPorts/per,air=e.q.bays-wet;
+  const wetNeeded=request.cooling==="liquid"?(wanted??e.q.bays):request.originalLiquidPorts/per;
+  const airNeeded=wanted==null?(request.cooling==="liquid"?0:air):Math.max(0,wanted-wetNeeded);
+  const scope={...e.q,targetPerCar:request.targetPerCar,liquidTarget:request.liquidTarget};
+  const output=designCheck(e.plan,scope,e.sim);
+  const airServed=output.served-output.liquidServed;
+  const deficits=[];
+  if(wanted!=null && e.q.bays<wanted){
+    const missing=wanted-e.q.bays;
+    deficits.push("比原需求少 "+num(missing)+" 个车位、"+num(missing*per)+" 把枪");
+  }
+  if(request.cooling==="air" && wet>0)deficits.push("原需求为全风冷，现含 "+num(wet)+" 个液冷车位");
+  if(request.cooling==="liquid" && air>0)deficits.push("原需求为全液冷，现含 "+num(air)+" 个风冷车位");
+  if(wet<wetNeeded)deficits.push("液冷车位比原需求少 "+num(wetNeeded-wet)+" 个");
+  if(request.cooling==="mixed" && air<airNeeded)deficits.push("风冷车位比原需求少 "+num(airNeeded-air)+" 个");
+  const requireWet=wanted==null?Math.max(wet,wetNeeded):wetNeeded;
+  const powerOK=airServed>=airNeeded && output.liquidServed>=requireWet;
+  if(!powerOK && (airServed<Math.min(air,airNeeded) || output.liquidServed<Math.min(wet,requireWet)))
+    deficits.push("满载时部分车位低于目标功率");
+  const ok=!deficits.length && powerOK;
+  const title=ok?(wanted==null?"所配车位预计均能达到目标功率":"设备配置预计满足原需求"):"手动配置未完全满足原需求";
+  const rate=request.cooling==="mixed"?"风冷 "+num(request.targetPerCar)+"、液冷 "+num(request.liquidTarget)+" kW/辆":num(request.targetPerCar)+" kW/辆";
+  const service="按原单车目标 "+rate+" 测算，所配 "+num(e.q.bays)+" 个车位同时充电，"+num(output.served)+" 辆达标。";
+  const message=[deficits.length?deficits.join("，")+"。":"",service,request.usableCap==null?"现场可用直流功率待核实。":""].join("");
+  return {ok,title,message};
 }
 function optionOverview(e){
+  if(e.manual){
+    const fit=manualDemandFit(e);
+    return '<section class="optioncoverage manual-fit '+(fit.ok?'fit-pass':'fewer')+'"><strong>'+esc(fit.title)+'</strong><p>'+esc(coverageText(e))+'。'+esc(fit.message)+'</p></section>';
+  }
   const detail=(e.note||"").replace(/^(?:保留 |由 )[^。]*。/,"").replace(/无法满足全部车辆需求。[^。]*。/,"");
   return '<section class="optioncoverage'+(e.requestedBays>e.q.bays?' fewer':'')+'"><strong>'+esc(coverageText(e))+'</strong>'+(detail?'<p>'+esc(detail)+'</p>':'')+'</section>';
 }
@@ -2656,21 +3158,26 @@ function coolingPanel(entry){
 }
 function renderResults(){
   const state=states[line],raw=readReq();
-  if($("brief").value.trim()!==state.applied){empty("需求描述尚未提取","请先提取需求并核对表单，再生成方案。");state.calculated=false;return;}
-  const invalid=bayInputError();if(invalid){empty("请核对需求",invalid);state.calculated=false;return;}
+  if($("brief").value.trim()!==state.applied){empty("项目描述已修改","点击「生成方案」即可按新描述重新选配。");state.calculated=false;return;}
+  const invalid=bayInputError(raw);if(invalid){empty("请核对需求",invalid);state.calculated=false;return;}
   const portfolio=buildPortfolio(raw,db.records);
   if(portfolio.error){empty("请核对需求",portfolio.error);state.calculated=false;return;}
-  state.calculated=true;const slots=portfolio.slots,real=[];
+  state.calculated=true;
+  const slots=portfolio.slots.slice(),real=[];
+  for(const [id,edit] of state.custom){
+    if(edit.manual && !slots.some(slot=>slot.id===id))slots.push({id});
+  }
   const wanted=raw.ports!=null?raw.ports/gunsPerVehicle(line):null;
   const missing=[];
   for(const slot of slots){
-    if(!slot.plan){missing.push(slot);continue;}
     const pinned=state.custom.get(slot.id);
+    if(!slot.plan && !pinned?.manual){missing.push(slot);continue;}
     const base=pinned?.base||slot.plan,key=slot.id,q=pinned?.q||slot.q;
     const plan={...(pinned?.plan||base)};
     const check=designCheck(plan,q,state.sim);
-    plan.label=pinned?.label||slot.label;plan.architectureNote=plan.architectureNote||base.architectureNote;
-    real.push(addCoolingOption({slot:slot.id,base,key,plan,q,requestedBays:wanted,quote:quoteFor(plan),example:state.example,sim:state.sim,check,note:pinned?"已按选定机型重新核算设备、功率和预算。":slot.reason||""},state));
+    plan.label=pinned?.label||slot.label;
+    if(!pinned?.manual)plan.architectureNote=plan.architectureNote||base.architectureNote;
+    real.push(addCoolingOption({slot:slot.id,manual:!!pinned?.manual,base,key,plan,q,request:portfolio.q,requestedBays:wanted,quote:quoteFor(plan),example:state.example&&!pinned,sim:state.sim,check,note:pinned?.manual?"":pinned?"已按选定机型重新核算设备、功率和预算。":slot.reason||""},state));
   }
   exportEntries=real;
   const selected=Math.max(0,real.findIndex(e=>e.slot===state.active));
@@ -2750,7 +3257,8 @@ function selectPlan(i){
     const r=capacityReport(e.plan,e.q,e.sim),check=e.check,kept=e.q.bays;
     const short=e.requestedBays!=null&&kept<e.requestedBays,kw=e.plan.operating??(e.plan.bankLimit!=null?e.plan.n*e.plan.bankLimit:e.plan.power);
     const expanding=e.plan.upgrade?.expansion||e.plan.expandedLiquid,limited=kw+.00001<e.plan.power;
-    const verdict=check.meets?(short?"所配车位预计均能达到单车目标功率":"全部车位预计均能达到单车目标功率"):num(kept-check.served)+" 个车位预计无法达到单车目标功率";
+    const fit=e.manual?manualDemandFit(e):null;
+    const verdict=fit?fit.title:check.meets?(short?"所配车位预计均能达到单车目标功率":"全部车位预计均能达到单车目标功率"):num(kept-check.served)+" 个车位预计无法达到单车目标功率";
     const rates=r.full.rates;
     const distribution=e.q.scene==="city" && !check.meets && rates.length>1 && rates.length<=3
       ?'<span>满载分配（测算） '+esc(rateText(r.full))+'</span>':"";
@@ -2760,20 +3268,34 @@ function selectPlan(i){
     const arch=equipmentForm(e.plan),eq=equipmentSummary(e.plan),active=j===i;
     return '<button type="button" class="choice comparecard" data-choice="'+j+'" data-slot="'+esc(e.slot)+'" aria-pressed="'+active+'" title="'+esc(e.plan.label)+'">'+
       '<span class="choicehead"><b>方案 '+esc(e.slot)+'</b><span class="cc-selection" aria-hidden="true"><i></i>'+ (active?'已选':'选择')+'</span></span>'+
-      '<span class="cc-arch">'+esc(arch)+'</span>'+
+      '<span class="cc-arch">'+esc(arch)+(e.manual?' · 手动配置':'')+'</span>'+
       '<span class="cc-metrics"><span class="cc-metric"><span class="cc-key">配置规模</span><span class="cc-count"><strong>'+num(kept)+'</strong> 个车位 <span class="choiceguns">/ '+num(e.plan.ports)+' 枪</span></span></span>'+
       '<span class="cc-metric choicefoot"><span class="cc-key">项目投资估算</span><b class="cc-price'+(e.quote.missing?' pending':'')+'">'+(e.quote.total==null?'待询价':num(e.quote.total/1e6)+' <small>万元</small>')+'</b>'+(known?'<small class="cc-known">'+esc(known)+'</small>':'')+'</span></span>'+
       (warnings.length?'<span class="cc-alert lowflag">'+warnings.map(esc).join(' · ')+'</span>':'')+
-      '<span class="choicebasis '+(check.meets?'cc-met':'cc-miss')+'"><b class="'+(check.meets?'passflag':'lowflag')+'">'+esc(verdict)+'</b><span>满载平均 <strong>'+num(r.full.total/kept)+'</strong> kW/辆 · '+num(check.served)+' / '+num(kept)+' 辆达标</span>'+distribution+'</span>'+
+      '<span class="choicebasis '+((fit?fit.ok:check.meets)?'cc-met':'cc-miss')+'"><b class="'+((fit?fit.ok:check.meets)?'passflag':'lowflag')+'">'+esc(verdict)+'</b><span>满载平均 <strong>'+num(r.full.total/kept)+'</strong> kW/辆 · '+num(check.served)+' / '+num(kept)+' 辆达标</span>'+distribution+'</span>'+
       '<span class="choiceequipment"><span class="cc-equipmenthead"><b>装机功率 '+num(e.plan.power)+' kW</b>'+(limited?'<b>运行功率上限 '+num(kw)+' kW</b>':'')+(liquid?'<span class="coolchip">'+esc(liquid)+'</span>':'')+'</span><span class="cc-equipmenttext">'+esc(eq)+'</span></span></button>';
   }).join("");
   const bom=quote.lines.map(l=>'<tr><td><strong>'+esc(l.product.model)+'</strong><small>'+esc([l.zone,l.role,l.product.ver,l.guns?(l.guns===1?"单枪":"双枪"):"",l.current&&l.guns?l.current+" A":""].filter(Boolean).join(" · "))+'</small></td><td>'+l.qty+' '+l.unit+'</td><td>'+ (l.subtotal===null?"待询价":"¥"+yuan(l.subtotal))+'</td></tr>').join("");
   const note=manualNote(p,q);
   $("detail").innerHTML=coolingPanel(entry)+'<article class="selected"><div class="detailbar"><div><small>方案 '+esc(entry.slot)+' / '+esc(names[line])+'</small><h3>'+esc(planTitle(p))+'</h3></div><button type="button" class="outline" data-print>打印当前方案</button></div>'+
-    detailNavigation(!!p.transformerRows)+optionOverview(entry)+(entry.coolingMode==="apply"?'<div class="printsummary">'+adoptedCoolingSummary(entry)+'</div>':"")+loadingSummary(p,q,entry.sim)+transformerPanel(p,q)+upgradeAdvice(entry,true)+(entry.coolingMode==="apply"?'<p class="notice">如需调整主机型号，可先恢复原风冷方案，再按新机型查看液冷选项。</p>':productPicker(entry))+(note?'<p class="notice">'+esc(note)+'</p>':'')+capabilityPanel(p,q,entry.sim)+
+    detailNavigation(!!p.transformerRows)+renderManualEditor(entry)+optionOverview(entry)+(entry.coolingMode==="apply"?'<div class="printsummary">'+adoptedCoolingSummary(entry)+'</div>':"")+loadingSummary(p,q,entry.sim)+transformerPanel(p,q)+upgradeAdvice(entry,true)+(entry.coolingMode!=="apply" && !entry.manual && (p.upgrade || p.bankLimit!=null || components(p).some(c=>c.host.kind==="integrated")) ? productPicker(entry):"")+(note?'<p class="notice">'+esc(note)+'</p>':'')+capabilityPanel(p,q,entry.sim)+
     '<div class="detailgrid"><section class="bom"><h4>设备清单</h4>'+
     (sections?'<div class="zone">'+sections.map(z=>'<p>'+esc(zoneText(z))+'</p>').join("")+'</div>':'')+
     '<table><thead><tr><th>设备 / 规格</th><th>数量</th><th>设备小计</th></tr></thead><tbody>'+bom+'</tbody></table></section>'+quotePanel(quote,i)+'</div></article>';
+}
+function commitManualEdit(entry,result){
+  const state=states[line];
+  state.custom.set(entry.key,{base:entry.base,plan:result.plan,q:result.q,label:"手动配置",manual:true});
+  state.coolingChoice.delete(entry.key);
+  state.active=entry.slot;
+  renderResults();
+}
+function restoreManualEdit(entry){
+  const state=states[line];
+  state.custom.delete(entry.key);
+  state.coolingChoice.delete(entry.key);
+  state.active=entry.slot;
+  renderResults();
 }
 function activeEntry(){return exportEntries.find(e=>e.slot===states[line].active);}
 $("result").addEventListener("change",ev=>{
@@ -2843,16 +3365,57 @@ $("result").addEventListener("click",ev=>{
   else if(b.hasAttribute("data-applyprice")||b.hasAttribute("data-resetprice"))updatePrice(b);
 });
 function dirty(){
-  const s=states[line];s.active="";s.custom.clear();s.coolingChoice.clear();s.calculated=false;s.example=false;s.preset="";$("preset").value="";
-  empty("需求待核算","点击「生成方案」更新设备清单和报价。");
+  const state=states[line];
+  cancelRefresh();
+  state.custom.clear();state.coolingChoice.clear();delete state.returnToAir;
+  state.active="";state.calculated=false;state.example=false;state.preset="";$("preset").value="";
+  capture();observedDemand=formSignature();
+  if(!state.autoUpdate){
+    empty("需求待核算","点击「生成方案」查看设备清单和报价。");
+    return;
+  }
+  if($("brief").value.trim()!==state.applied){
+    empty("项目描述已修改","点击「生成方案」即可按新描述重新选配。");
+    return;
+  }
+  empty("正在更新方案","正在按当前车位、功率和供电条件重新选配。");
+  refreshTimer=setTimeout(()=>{
+    refreshTimer=null;
+    if(states[line]===state)renderResults();
+  },350);
 }
-$("requirements").addEventListener("input",e=>{
-  if(e.target.id==="preset")return;
-  if(e.target.id==="capMode"){for(const k of ["capacity","transformerCount"])$(k).value="";}
-  if(e.target.id!=="brief" && !states[line].edited.includes(e.target.id))states[line].edited.push(e.target.id);
-  dirty();if(e.target.id==="brief")$("parseStatus").textContent="需求描述已更新";sync();
-});
-$("requirements").onsubmit=e=>{e.preventDefault();renderResults();if(exportEntries.length && innerWidth<700)$("compareTitle").scrollIntoView({behavior:"smooth",block:"start"});};
+function demandChanged(event){
+  const id=event.target.id;
+  if(!(Object.hasOwn(defaults,id))||formSignature()===observedDemand)return;
+  if(id==="capMode"){
+    const state=states[line],next=$(id).value,previous=state.form.capMode;
+    if(previous!=="none")state.lastSupplyMode=previous;
+    if(next!=="none" && state.lastSupplyMode && next!==state.lastSupplyMode){
+      $("capacity").value="";$("transformerCount").value="";
+    }
+  }
+  if(id==="brief"){
+    if(!$("brief").value.trim())states[line].applied="";
+    $("parseStatus").textContent="需求描述已更新";
+  }else if(!states[line].edited.includes(id))states[line].edited.push(id);
+  dirty();sync();
+}
+$("requirements").addEventListener("input",demandChanged);
+$("requirements").addEventListener("change",demandChanged);
+$("requirements").onsubmit=event=>{
+  event.preventDefault();
+  const state=states[line],brief=$("brief").value.trim();
+  if(formSignature()!==observedDemand)dirty();
+  state.autoUpdate=true;
+  if(brief && brief!==state.applied){
+    $("parse").click();
+    if(state.applied!==brief){
+      cancelRefresh();empty("请核对项目描述",$("parseStatus").textContent);return;
+    }
+  }else if(!brief)state.applied="";
+  cancelRefresh();sync();renderResults();
+  if(exportEntries.length && innerWidth<700)$("compareTitle").scrollIntoView({behavior:"smooth",block:"start"});
+};
 $("preset").onchange=()=>{
   const i=$("preset").value;if(i===""){states[line]=blankState(line);restore();return;}
   states[line]={...newState(line),form:{...defaults,...presets[line][i][1]},preset:i};restore();
@@ -2905,6 +3468,7 @@ function setTab(lib){
 }
 $("tabPlan").onclick=()=>setTab(false);$("tabLibrary").onclick=()=>setTab(true);
 $("search").oninput=renderLibrary;$("category").onchange=renderLibrary;
+setupManualEditor();
 restore();
 
 function openCoolingExample(){
@@ -2940,7 +3504,10 @@ function setupAccess(){
       (publicMode?'<button class="outline" type="button" data-priceload>'+(loaded?'更换报价文件':'载入授权报价')+'</button><input class="sr" type="file" tabindex="-1" accept="application/json,.json" aria-label="选择授权报价文件" data-pricefile>'+(loaded?'<button class="outline" type="button" data-priceforget>清除报价</button>':''):'')+
       (online?'<a class="offlineget" download="科华充电设备选配台_离线版.zip" href="./offline.zip">下载离线版 ↓</a>':'')+'</div><span class="accessstatus" role="status"></span>';
   };
-  const recalc=()=>{for(const s of Object.values(states)){s.custom.clear();s.coolingChoice.clear();}if(states[line].calculated)renderResults();};
+  const recalc=()=>{for(const s of Object.values(states)){
+    for(const [key,edit] of s.custom)if(!edit.manual)s.custom.delete(key);
+    s.coolingChoice.clear();
+  }if(states[line].calculated)renderResults();};
   box.addEventListener("click",e=>{
     if(e.target.closest("[data-priceload]"))box.querySelector("[data-pricefile]").click();
     else if(e.target.closest("[data-priceforget]")){db.priceList.records=[];manualQuotes.clear();recalc();build();}
