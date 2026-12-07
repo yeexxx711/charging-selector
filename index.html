@@ -255,6 +255,12 @@
   .comparecard .cc-metrics{margin-top:8px}
 }
 
+.resultreceipt{margin:0 0 14px;padding:10px 14px;border-left:3px solid #9e193d;background:#f6f8f9;color:#304551;font-size:.92rem;line-height:1.55}
+.resultreceipt b{margin-right:.5em;color:#1e3540}
+.resultreceipt p{margin:3px 0 0;color:#455d68}
+.receiptsep{padding:0 .25em;color:#75858c}
+#compareTitle{scroll-margin-top:16px}
+
 .coolingdecision{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(300px,.95fr);align-items:start;gap:clamp(20px,3vw,45px);margin:16px 0 22px;padding:clamp(18px,2vw,28px);background:#fff;border:1px solid #d4e4e1;box-shadow:0 3px 12px rgba(23,58,55,.04);border-radius:12px}
 .coolingdecision.adopted{background:#f7fbf9}.coolintro,.coolreadings{min-width:0}.cooltitle{display:flex;align-items:center;gap:11px}.dropicon{display:grid;flex:0 0 38px;height:38px;place-items:center;color:#21665f;background:#e8f3f0;border-radius:11px}.cooltitle small{display:block;line-height:1.4;color:#37685f;font-size:12px;font-weight:650}.cooltitle h3{line-height:1.3;margin:3px 0 0;color:#1c2c34;font-size:clamp(18px,1.55vw,22px);letter-spacing:-.02em}
 .coolintro p,.coolreadings details p{font-size:14px;line-height:1.65;color:#4d6069;margin:10px 0 0}.coolintro p strong{color:#1f3939;font-variant-numeric:tabular-nums}.coolintro .coolingactions{margin-top:14px;gap:9px}.coolingactions>.action,.coolingactions>.outline{border-radius:7px;padding:8px 14px;line-height:1.4}
@@ -514,9 +520,9 @@
 <label for="low">全站装机功率下限（kW）<input id="low" type="number" step="any" placeholder="不限"></label><label for="high">全站装机功率上限（kW）<input id="high" type="number" step="any" placeholder="不限"></label><label for="unit">单台或单组额定功率（kW）<input id="unit" type="number" step="any" placeholder="不限"></label>
 </div><div class="checks"><label><input type="checkbox" id="cert">要求 CCC 认证</label><label><input type="checkbox" id="report">要求型式试验报告</label></div></details>
 <details id="briefBox"><summary>从项目描述提取需求</summary><label for="brief" class="sr">项目需求描述</label><textarea id="brief" rows="2" placeholder="例如：城市快充，8 个车位，要求 CCC 认证"></textarea><div class="briefbar"><button type="button" class="outline" id="parse">提取需求</button><span id="parseStatus" role="status"></span></div><label for="pending">待确认条件</label><textarea id="pending" rows="2" placeholder="如车辆双枪并充能力、充电协议、交付时间"></textarea></details></div>
-<div class="formfoot"><div><span class="targetlabel">需求核对</span><strong id="demandHint"></strong></div><button type="submit" class="action">生成方案<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-5-6 6 6-6 6"/></svg></button></div>
+<div class="formfoot"><div><span class="targetlabel">需求核对</span><strong id="demandHint"></strong></div><button type="submit" class="action"><span id="generateLabel">生成方案</span><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-5-6 6 6-6 6"/></svg></button></div>
 </form>
-<section class="comparison" aria-labelledby="compareTitle"><div class="sectionhead"><h2 id="compareTitle">方案对比</h2><span id="compareMeta"></span></div><div id="result" aria-live="polite"></div></section>
+<section class="comparison" aria-labelledby="compareTitle"><div class="sectionhead"><h2 id="compareTitle" tabindex="-1">方案对比</h2><span id="compareMeta"></span></div><div id="result" aria-live="polite"></div></section>
 </div>
 <section id="library" class="surface library" hidden><div class="sectionhead"><div class="uititle"><span class="titleicon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 9-3 9 3-9 3-9-3Zm0 5 9 3 9-3M3 16l9 3 9-3"/></svg></span><h2 id="libraryTitle">产品库</h2></div><span id="libcount"></span></div><div class="libcontrols"><label class="libsearch"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 5.5 5.5"/></svg><input id="search" aria-label="搜索型号、版本或参数" type="search" placeholder="搜索型号、版本或参数"></label><select id="category" aria-label="筛选设备类型"></select></div><div id="catalog"></div></section>
 <footer class="sitefoot"><span>科华技术 · 充电设备售前选配台</span><span>项目方案测算</span></footer></main>
@@ -1840,8 +1846,25 @@ function rateText(s){
   if(!s.cars)return "当前工况无车辆接入";
   return s.rates.map(([v,n])=>n+" 辆 × "+num(v)+" kW").join("，");
 }
+function terminalLimitNote(groups,per,settings){
+  const limits=new Map();
+  for(const g of groups){
+    const voltage=bankVoltage(g,settings);
+    const connections=[[g.cars-g.wetCars,g.rated,g.target,g.liquidOnly],[g.wetCars,g.wetRated,g.wetTarget,true]];
+    for(const [bays,amps,target,liquid] of connections){
+      const gunKw=amps*voltage/1000;
+      if(!(bays>0 && gunKw>0 && gunKw*per+1e-7<target))continue;
+      const type=liquid?"液冷":"风冷",key=[type,amps,voltage,target].join("/");
+      const item=limits.get(key)||{bays:0,type,amps,voltage,gunKw,target};
+      item.bays+=bays;limits.set(key,item);
+    }
+  }
+  if(!limits.size)return "";
+  const lines=[...limits.values()].map(v=>num(v.bays)+" 个"+v.type+"车位按 "+num(v.voltage)+" V 测算，每枪额定 "+num(v.amps)+" A，单枪功率上限为 "+num(v.gunKw)+" kW"+(per===2?"，双枪合计上限为 "+num(2*v.gunKw)+" kW":"")+"，低于单车 "+num(v.target)+" kW 的目标。");
+  return "<p>"+lines.join("")+"在上述电压和枪端电流条件下，仅增加箱变容量仍无法达到单车目标。</p>";
+}
 function loadingSummary(plan,q,settings){
-  const d=designCheck(plan,q,settings),t=q.targetPerCar;
+  const d=designCheck(plan,q,settings);
   const desc=demandFormula(q)+"，各车位设计功率合计 "+num(q.siteTarget)+" kW。";
   if(d.meets)return '<section class="designpass"><strong>'+(plan.upgrade?.expansion||plan.expandedLiquid?"扩容后预计满足单车功率目标":plan.liquidDesign?"各车位预计达到设计功率 · 液冷接口待确认":"各车位预计达到设计功率")+'</strong><p>'+desc+'按所有车辆同时请求各自设计功率测算，'+num(d.served)+' 辆均可达到目标。</p></section>';
   const missing=Math.max(0,q.siteTarget-d.targetDelivered),per=gunsPerVehicle(q.scene),counts=new Map();
@@ -1849,7 +1872,8 @@ function loadingSummary(plan,q,settings){
     if(kw+1e-7>=target || !n)return;
     const key=target+"/"+kw;const v=counts.get(key)||{n:0,target,kw};v.n+=n;counts.set(key,v);
   };
-  for(const g of powerBanks(plan,q)){
+  const groups=powerBanks(plan,q);
+  for(const g of groups){
     if(g.wetCars){
       const dry=g.cars-g.wetCars,r=sharedTruckSnapshot(g,dry,g.wetCars,settings,null,true);
       r.rates.forEach(([kw,n],i)=>groupRate(i<dry?g.target:g.wetTarget,kw,n));
@@ -1862,7 +1886,7 @@ function loadingSummary(plan,q,settings){
   const lines=deficits.slice(0,8).map(r=>'<li>'+num(r.n)+' 个车位的单车功率为 '+num(r.kw)+' kW，与单车 '+num(r.target)+' kW 目标相差 '+num(r.target-r.kw)+' kW。</li>').join("");
   const extra=(settings.acceptance??Infinity)<Math.min(q.targetPerCar,q.liquidTarget??Infinity)?"设定的车端受电功率上限低于单车目标，增加主机容量也无法消除这一缺口。":"";
   return '<section class="loadadvice"><strong>'+num(q.bays-d.served)+' 个车位无法满足车辆功率需求</strong><p>'+desc+'所有车位同时充电时，'+num(d.served)+' / '+num(q.bays)+' 辆达标，各车功率缺口合计 '+num(missing)+' kW。</p>'+
-    (lines?'<ul>'+lines+'</ul>':"")+(deficits.length>8?'<p>其余分配见充电能力明细。</p>':"")+
+    (lines?'<ul>'+lines+'</ul>':"")+(deficits.length>8?'<p>其余分配见充电能力明细。</p>':"")+terminalLimitNote(groups,per,settings)+
     '<p>'+((d.floorKw>0)?"按本工况最低单车功率 "+num(d.floorKw)+" kW 持续充电，设备向该车输出 100 kWh 约需 "+num(6000/d.floorKw)+" 分钟。":"有车辆在当前工况下未获充电功率。")+extra+'</p></section>';
 
 }
@@ -3218,6 +3242,7 @@ function bayInputError(req){
 }
 function sync(){
   const truck=line==="truck";
+  $("generateLabel").textContent=states[line].autoUpdate?"重新生成方案":"生成方案";
   const cooling=$("cooling").value;
   $("truckFields").hidden=!truck;$("kindBox").hidden=!truck;$("airRatingBox").hidden=cooling==="liquid";
   $("ports").max=String(10000/gunsPerVehicle(line));
@@ -3394,13 +3419,56 @@ function coolingPanel(entry){
     (t.localBays>1?row("同柜全部车位同时充电","其余 "+num(t.localBays-1)+" 辆各按 "+num(t.airTarget)+" kW 充电",t.airPriority,t.wetTarget):"")+row("同柜仅一辆车充电",voltage,t.airSolo,t.wetSolo)+'</tbody></table>'+
     '<details class="trialdetail"><summary>分配方式与选配条件</summary><p>'+(t.localBays>1?'同柜车辆均有充电需求且分配优先级相同时，液冷车位的测算输出约为 '+num(t.wetFair)+' kW。':'')+'实际功率受车辆受电能力、模块分配策略及回路持续载流能力限制。'+esc(t.terminalModel)+' 每枪额定电流 '+num(t.terminalAmps)+' A，主机出线版本及适配条件仍须确认。</p></details></div></section>';
 }
-function renderResults(previousPortfolio=null){
+// Keep a receipt of each completed calculation. A capacity increase can leave
+// the recommended BOM unchanged while changing the available headroom.
+function resultReceipt(state,q,entry,signature,submitted){
+  const t=q.transformer,cap=q.usableCap;
+  const supply=t?transformerSupplyText(q):cap!=null?"全站可用直流功率 "+supplyNum(cap)+" kW":
+    q.uncheckedTransformerCount?num(q.uncheckedTransformerCount)+" 台箱变，单台可用功率待核":"供电容量待核，按车位选配";
+  const items=new Map();
+  for(const item of entry?.quote.lines||[]){
+    items.set(item.key,(items.get(item.key)||0)+item.qty);
+  }
+  const current={signature,supply,cap,power:entry?.plan.power,slot:entry?.slot,equipment:JSON.stringify([...items].sort())};
+  if(state.latestRun?.signature!==signature){
+    const confirmed=state.submittedRun;
+    state.comparedRun=confirmed && confirmed.signature!==signature?confirmed:state.latestRun;
+  }
+  state.latestRun=current;
+  if(submitted){
+    if(state.submittedRun?.signature===signature)state.comparedRun=null;
+    state.submittedRun=current;
+  }
+  const previous=state.comparedRun;
+  const lines=[supply];
+  if(entry){
+    let equipment="方案 "+entry.slot+" 装机 "+num(current.power)+" kW";
+    if(cap!=null && current.power<=cap)equipment+="，扣除装机后全站剩余 "+num(cap-current.power)+" kW";
+    lines.push(equipment);
+  }
+  let change="";
+  if(previous && previous.signature!==signature && previous.supply!==supply){
+    if(previous.cap!=null && cap!=null && previous.cap!==cap)
+      change="全站可用功率由 "+supplyNum(previous.cap)+" kW 调至 "+supplyNum(cap)+" kW。";
+    else change="已按本次供电条件重新核算。";
+    if(entry && previous.slot===current.slot && !state.custom.size){
+      if(previous.power!==current.power)change+="方案 "+entry.slot+" 装机由 "+num(previous.power)+" kW 调至 "+num(current.power)+" kW。";
+      else if(previous.equipment===current.equipment)change+="方案 "+entry.slot+" 的设备型号和数量与上次相同。";
+    }
+  }
+  return '<div class="resultreceipt"><div><b>本次核算</b> '+lines.map(esc).join('<span class="receiptsep"> · </span>')+'</div>'+
+    (change?'<p>'+esc(change)+'</p>':'')+'</div>';
+}
+function renderResults(previousPortfolio=null,submitted=false){
   const state=states[line],raw=readReq();
+  const signature=formSignature();
+  if(signature!==observedDemand){dirty();cancelRefresh();sync();}
   if($("brief").value.trim()!==state.applied){empty("项目描述已修改","点击「生成方案」即可按新描述重新选配。");state.calculated=false;return;}
   const invalid=bayInputError(raw);if(invalid){empty("请核对需求",invalid);state.calculated=false;return;}
-  const portfolio=previousPortfolio||buildPortfolio(raw,db.records);
+  const reuse=previousPortfolio && previousPortfolio===state.generatedPortfolio && state.generatedSignature===signature;
+  const portfolio=reuse?previousPortfolio:buildPortfolio(raw,db.records);
   if(portfolio.error){empty("请核对需求",portfolio.error);state.calculated=false;return;}
-  state.calculated=true;state.generatedPortfolio=portfolio;
+  state.calculated=true;state.generatedPortfolio=portfolio;state.generatedSignature=signature;
   const slots=portfolio.slots.slice(),real=[];
   for(const [id,edit] of state.custom){
     if(edit.manual && !slots.some(slot=>slot.id===id))slots.push({id});
@@ -3430,7 +3498,7 @@ function renderResults(previousPortfolio=null){
   const liquidNote=real.length && raw.scene==="truck" && raw.cooling!=="air" && raw.kind!=="split" && !real.some(e=>equipmentForm(e.plan)==="一体式充电机")?'<p class="notice">所选液冷双枪终端需要接入分体主机，因此未列纯一体机备选。</p>':"";
   $("result").innerHTML=coolingBack(state)+reset+(wanted?'<p class="comparegoal">本期需求 <b>'+num(wanted)+' 个车位 · '+num(raw.ports)+' 把枪</b></p>':
       portfolio.q.capacityBasisBays?'<p class="comparegoal">按供电容量及单车目标初算 <b>'+num(portfolio.q.capacityBasisBays)+' 个车位</b>，各方案列出接入数和满载达标数。</p>':'')+
-    (missing.some(s=>s.id==="A")?notice:'')+fallback+
+    resultReceipt(state,portfolio.q,real[0],signature,submitted)+(missing.some(s=>s.id==="A")?notice:'')+fallback+
     '<div class="choices" role="group" aria-label="选择方案"></div>'+(!missing.some(s=>s.id==="A")?notice:'')+liquidNote+
     (raw.pending?'<p class="notice">'+esc(raw.pending)+'</p>':'')+'<div id="detail"></div>';
   if(real.length)selectPlan(selected);
@@ -3608,6 +3676,7 @@ function dirty(){
   const state=states[line];
   cancelRefresh();
   state.custom.clear();state.coolingChoice.clear();delete state.returnToAir;
+  state.generatedPortfolio=null;state.generatedSignature=null;
   state.active="";state.calculated=false;state.example=false;state.preset="";$("preset").value="";
   capture();observedDemand=formSignature();
   if(!state.autoUpdate){
@@ -3653,8 +3722,9 @@ $("requirements").onsubmit=event=>{
       cancelRefresh();empty("请核对项目描述",$("parseStatus").textContent);return;
     }
   }else if(!brief)state.applied="";
-  cancelRefresh();sync();renderResults();
-  if(exportEntries.length && innerWidth<700)$("compareTitle").scrollIntoView({behavior:"smooth",block:"start"});
+  cancelRefresh();sync();renderResults(null,true);
+  $("compareTitle").focus({preventScroll:true});
+  $("compareTitle").scrollIntoView({block:"start"});
 };
 $("preset").onchange=()=>{
   const i=$("preset").value;if(i===""){states[line]=blankState(line);restore();return;}
