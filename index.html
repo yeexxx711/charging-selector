@@ -3432,13 +3432,13 @@ function resultReceipt(state,q,entry,signature,submitted){
   }
   const current={signature,supply,cap,power:entry?.plan.power,slot:entry?.slot,equipment:JSON.stringify([...items].sort())};
   if(state.latestRun?.signature!==signature){
-    const confirmed=state.submittedRun;
-    state.comparedRun=confirmed && confirmed.signature!==signature?confirmed:state.latestRun;
+    state.comparedRun=state.latestRun;
+    state.runConfirmed=false;
   }
   state.latestRun=current;
   if(submitted){
-    if(state.submittedRun?.signature===signature)state.comparedRun=null;
-    state.submittedRun=current;
+    if(state.runConfirmed)state.comparedRun=null;
+    state.runConfirmed=true;
   }
   const previous=state.comparedRun;
   const lines=[supply];
@@ -3471,14 +3471,17 @@ function renderResults(previousPortfolio=null,submitted=false){
   if(portfolio.error){empty("请核对需求",portfolio.error);state.calculated=false;return;}
   state.calculated=true;state.generatedPortfolio=portfolio;state.generatedSignature=signature;
   const slots=portfolio.slots.slice(),real=[];
-  for(const [id,edit] of state.custom){
-    if(edit.manual && !slots.some(slot=>slot.id===id))slots.push({id});
-  }
+  // Repricing can rank a different host in the same slot. Preserve the actual
+  // hardware the user accepted and re-evaluate it at today's inputs and prices.
+  const selections=new Map(state.custom);
+  for(const [id,choice] of state.coolingChoice)
+    if(choice.source && !selections.has(id))selections.set(id,choice.source);
+  for(const id of selections.keys())if(!slots.some(slot=>slot.id===id))slots.push({id});
   const wanted=raw.ports!=null?raw.ports/gunsPerVehicle(line):null;
   const missing=[];
   for(const slot of slots){
-    const pinned=state.custom.get(slot.id);
-    if(!slot.plan && !pinned?.manual){missing.push(slot);continue;}
+    const pinned=selections.get(slot.id);
+    if(!slot.plan && !pinned){missing.push(slot);continue;}
     const base=pinned?.base||slot.plan,key=slot.id,q=pinned?.q||slot.q;
     const plan={...(pinned?.plan||base)};
     const check=designCheck(plan,q,state.sim);
@@ -3657,9 +3660,17 @@ $("result").addEventListener("click",ev=>{
   else if(b.hasAttribute("data-cooling-apply")||b.hasAttribute("data-cooling-dismiss")||b.hasAttribute("data-cooling-undo")||b.hasAttribute("data-cooling-reopen")){
     const e=activeEntry();if(!e?.coolingTrial && !e?.cityCooling)return;
     const state=states[line];
-    if(b.hasAttribute("data-cooling-apply"))state.coolingChoice.set(e.key,{id:e.coolingSource,mode:"apply"});
+    if(b.hasAttribute("data-cooling-apply")){
+      const source={base:e.base,plan:e.plan,q:e.q,label:e.plan.label};
+      state.coolingChoice.set(e.key,{id:e.coolingSource,mode:"apply",source});
+    }
     else if(b.hasAttribute("data-cooling-dismiss"))state.coolingChoice.set(e.key,{id:e.coolingSource,mode:"dismiss"});
-    else state.coolingChoice.delete(e.key);
+    else{
+      const source=state.coolingChoice.get(e.key)?.source;
+      const ranked=state.generatedPortfolio?.slots.find(slot=>slot.id===e.key)?.plan;
+      if(source && !state.custom.has(e.key) && source.plan.id!==ranked?.id)state.custom.set(e.key,source);
+      state.coolingChoice.delete(e.key);
+    }
     renderResults();
     const focus=$("detail").querySelector(".coolingactions button,[data-cooling-reopen]");if(focus)focus.focus({preventScroll:true});
   }
@@ -3815,10 +3826,7 @@ function setupAccess(){
       (publicMode?'<button class="outline" type="button" data-priceload>'+(loaded?'更换报价文件':'载入授权报价')+'</button><input class="sr" type="file" tabindex="-1" accept="application/json,.json" aria-label="选择授权报价文件" data-pricefile>'+(loaded?'<button class="outline" type="button" data-priceforget>清除报价</button>':''):'')+
       (online?'<a class="offlineget" download="科华充电设备选配台_离线版.zip" href="./offline.zip">下载离线版 ↓</a>':'')+'</div><span class="accessstatus" role="status"></span>';
   };
-  const recalc=()=>{for(const s of Object.values(states)){
-    for(const [key,edit] of s.custom)if(!edit.manual)s.custom.delete(key);
-    s.coolingChoice.clear();
-  }if(states[line].calculated)renderResults();};
+  const recalc=()=>{if(states[line].calculated)renderResults();};
   box.addEventListener("click",e=>{
     if(e.target.closest("[data-priceload]"))box.querySelector("[data-pricefile]").click();
     else if(e.target.closest("[data-priceforget]")){db.priceList.records=[];manualQuotes.clear();recalc();build();}
